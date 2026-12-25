@@ -28,15 +28,12 @@ export function renderAnalysis(candles, elements) {
   const closedCandles = candles.filter((c) => c.closeTime < Date.now());
 
   if (closedCandles.length < 200) {
-    elements.price.textContent = "Мало истории для анализа.";
+    elements.strength.textContent = "";
+    elements.similarity.textContent = "Мало истории для анализа.";
     return;
   }
 
-  const currentCandle = candles[candles.length - 1];
   const last = closedCandles[closedCandles.length - 1];
-  elements.price.textContent =
-    "Цена сейчас: " + currentCandle.close.toLocaleString("ru-RU") + " USDT";
-
   const features = calculateFeatures(closedCandles);
   const endIndex = closedCandles.length - 1;
   const [, relativeRange, relativeVolume] = features[endIndex];
