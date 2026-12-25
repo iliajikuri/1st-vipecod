@@ -1,10 +1,9 @@
-import { getCandles } from "./binance.js";
-import { drawCandles } from "./chart.js";
-import { renderAnalysis } from "./analysis.js";
+import { getCandles } from "./binance.js?v=20261226-2";
+import { drawCandles } from "./chart.js?v=20261226-2";
+import { renderAnalysis } from "./analysis.js?v=20261226-2";
 
 const elements = {
   symbol: document.getElementById("sym"),
-  openSymbol: document.getElementById("open-symbol"),
   timeframe: document.getElementById("tf"),
   price: document.getElementById("price"),
   chartPrice: document.getElementById("chart-price"),
@@ -296,7 +295,7 @@ async function loadCandles() {
   }
 }
 
-elements.openSymbol.addEventListener("click", openSelectedSymbol);
+elements.symbol.addEventListener("change", openSelectedSymbol);
 elements.timeframe.addEventListener("change", loadCandles);
 window.addEventListener("beforeunload", closeStream);
 loadCandles();
