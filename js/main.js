@@ -4,6 +4,7 @@ import { renderAnalysis } from "./analysis.js";
 
 const elements = {
   symbol: document.getElementById("sym"),
+  openSymbol: document.getElementById("open-symbol"),
   timeframe: document.getElementById("tf"),
   price: document.getElementById("price"),
   chartPrice: document.getElementById("chart-price"),
@@ -12,6 +13,23 @@ const elements = {
   strength: document.getElementById("str"),
   similarity: document.getElementById("sim")
 };
+
+const supportedSymbols = new Set([
+  "BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT", "BNBUSDT",
+  "DOGEUSDT", "ADAUSDT", "LINKUSDT", "AVAXUSDT", "LTCUSDT"
+]);
+const supportedTimeframes = new Set(["15s", "30s", "1m", "5m", "15m", "1h"]);
+const pageParams = new URLSearchParams(window.location.search);
+const requestedSymbol = pageParams.get("symbol");
+const activeSymbol = supportedSymbols.has(requestedSymbol) ? requestedSymbol : "BTCUSDT";
+const requestedTimeframe = pageParams.get("tf");
+const activeTimeframe = supportedTimeframes.has(requestedTimeframe) ? requestedTimeframe : "1m";
+
+elements.symbol.value = activeSymbol;
+elements.timeframe.value = activeTimeframe;
+const activeSymbolName = elements.symbol.selectedOptions[0]?.textContent || activeSymbol;
+document.title = activeSymbolName + " · Анализ свечей";
+document.querySelector("h1").textContent = activeSymbolName + " · Анализ свечей";
 
 let candles = [];
 let livePrice = 0;
@@ -227,10 +245,20 @@ function scheduleReconnect(symbol, timeframe, generation, error) {
   reconnectDelay = Math.min(reconnectDelay * 2, 30000);
 }
 
+function openSelectedSymbol() {
+  const symbol = elements.symbol.value;
+  if (!supportedSymbols.has(symbol)) return;
+
+  const url = new URL(window.location.href);
+  url.searchParams.set("symbol", symbol);
+  url.searchParams.set("tf", elements.timeframe.value);
+  window.open(url.toString(), "_blank");
+}
+
 async function loadCandles() {
   const currentRequest = ++requestId;
-  const symbol = elements.symbol.value;
-  const timeframe = elements.timeframe.value;
+  const symbol = activeSymbol;
+  const timeframe = activeTimeframe;
 
   closeStream();
   livePrice = 0;
@@ -268,7 +296,6 @@ async function loadCandles() {
   }
 }
 
-elements.symbol.addEventListener("change", loadCandles);
-elements.timeframe.addEventListener("change", loadCandles);
+elements.openSymbol.addEventListener("click", openSelectedSymbol);
 window.addEventListener("beforeunload", closeStream);
 loadCandles();
