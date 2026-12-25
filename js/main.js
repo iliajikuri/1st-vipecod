@@ -6,6 +6,7 @@ const elements = {
   symbol: document.getElementById("sym"),
   timeframe: document.getElementById("tf"),
   price: document.getElementById("price"),
+  chartPrice: document.getElementById("chart-price"),
   connection: document.getElementById("connection"),
   chart: document.getElementById("cv"),
   strength: document.getElementById("str"),
@@ -35,6 +36,14 @@ function intervalMs(timeframe) {
   return 3600000;
 }
 
+function formatPrice(value) {
+  return Number(value).toLocaleString("ru-RU", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 12,
+    useGrouping: true
+  });
+}
+
 function mergeHistoryPages(older, newer) {
   const merged = new Map();
   for (const candle of [...older, ...newer]) {
@@ -50,6 +59,10 @@ function mergeHistoryPages(older, newer) {
     }
   }
   return [...merged.values()].sort((a, b) => a.time - b.time);
+}
+
+function updateChartPrice(value) {
+  elements.chartPrice.textContent = formatPrice(value) + " USDT";
 }
 
 function updateTradeCandle(trade) {
@@ -72,6 +85,7 @@ function updateTradeCandle(trade) {
     last.volume += quantity;
   }
   if (candles.length > 5000) candles = candles.slice(-5000);
+  updateChartPrice(candles[candles.length - 1].close);
   render();
 }
 
@@ -87,12 +101,7 @@ function render() {
 }
 
 function showLivePrice(value) {
-  elements.price.textContent =
-    "Цена сейчас: " + Number(value).toLocaleString("ru-RU", {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 12,
-      useGrouping: true
-    }) + " USDT";
+  elements.price.textContent = formatPrice(value) + " USDT";
 }
 
 function closeStream() {
@@ -178,6 +187,7 @@ function connectStream(symbol, timeframe) {
         }
 
         if (candles.length > 5000) candles = candles.slice(-5000);
+        updateChartPrice(candle.close);
         render();
       }
     } catch (error) {
@@ -216,7 +226,8 @@ async function loadCandles() {
   const timeframe = elements.timeframe.value;
 
   closeStream();
-  elements.price.textContent = "Загружаю историю…";
+  elements.price.textContent = "Ожидание сделки…";
+  elements.chartPrice.textContent = "Загружаю…";
   elements.connection.textContent = "Загрузка исторических данных…";
   elements.strength.textContent = "";
   elements.similarity.textContent = "";
@@ -234,15 +245,15 @@ async function loadCandles() {
 
     candles = history;
     const latest = candles[candles.length - 1];
-    if (latest) showLivePrice(latest.close);
+    if (latest) updateChartPrice(latest.close);
     render();
     connectStream(symbol, timeframe);
   } catch (error) {
     if (currentRequest !== requestId) return;
 
     candles = [];
-    elements.price.textContent =
-      "Не удалось получить данные. Проверьте интернет или доступность Binance в вашей стране.";
+    elements.price.textContent = "Нет данных о последней сделке";
+    elements.chartPrice.textContent = "Нет данных";
     elements.connection.textContent = "Нет данных";
     console.error("Не удалось загрузить свечи Binance:", error);
   }
