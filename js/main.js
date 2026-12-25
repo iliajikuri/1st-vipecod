@@ -16,6 +16,7 @@ let candles = [];
 let requestId = 0;
 let socket = null;
 let reconnectTimer = null;
+let connectionTimer = null;
 let reconnectDelay = 1000;
 let streamGeneration = 0;
 let endpointIndex = 0;
@@ -48,7 +49,9 @@ function showLivePrice(value) {
 function closeStream() {
   streamGeneration += 1;
   window.clearTimeout(reconnectTimer);
+  window.clearTimeout(connectionTimer);
   reconnectTimer = null;
+  connectionTimer = null;
 
   if (socket) {
     socket.onopen = null;
@@ -77,8 +80,16 @@ function connectStream(symbol, timeframe) {
     return;
   }
 
+  connectionTimer = window.setTimeout(() => {
+    if (generation !== streamGeneration || !socket || socket.readyState !== WebSocket.CONNECTING) return;
+    elements.connection.textContent = "Сервер не ответил за 8 секунд. Переключаю адрес…";
+    socket.close();
+  }, 8000);
+
   socket.onopen = () => {
     if (generation !== streamGeneration) return;
+    window.clearTimeout(connectionTimer);
+    connectionTimer = null;
     reconnectDelay = 1000;
     elements.connection.textContent = "Онлайн · Binance · " + endpoint.replace("wss://", "");
   };
@@ -132,6 +143,8 @@ function connectStream(symbol, timeframe) {
 
   socket.onclose = () => {
     if (generation !== streamGeneration) return;
+    window.clearTimeout(connectionTimer);
+    connectionTimer = null;
     scheduleReconnect(symbol, timeframe, generation);
   };
 }
