@@ -88,7 +88,6 @@ function updateTradeCandle(trade) {
   }
   if (candles.length > 5000) candles = candles.slice(-5000);
   updateChartPrice(candles[candles.length - 1].close);
-  render();
 }
 
 function render() {
