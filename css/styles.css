@@ -17,6 +17,58 @@ select {
   font: inherit;
 }
 
+.price-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: stretch;
+  margin: 1rem 0 0.5rem;
+  padding: 1rem;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  border-radius: 0.8rem;
+  background: color-mix(in srgb, currentColor 4%, transparent);
+}
+
+.price-main,
+.price-chart {
+  min-width: 0;
+}
+
+.price-label {
+  display: block;
+  color: color-mix(in srgb, currentColor 68%, transparent);
+  font-size: 0.82rem;
+}
+
+#price {
+  margin-top: 0.15rem;
+  font-size: clamp(1.45rem, 5vw, 2.2rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+#chart-price {
+  margin-top: 0.45rem;
+  font-size: clamp(1.1rem, 4vw, 1.55rem);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.price-hint {
+  display: block;
+  margin-top: 0.2rem;
+  color: color-mix(in srgb, currentColor 58%, transparent);
+  font-size: 0.72rem;
+}
+
+#connection {
+  margin: 0.4rem 0;
+  color: color-mix(in srgb, currentColor 65%, transparent);
+  font-size: 0.8rem;
+}
+
 canvas {
   display: block;
   width: 100%;
@@ -30,4 +82,11 @@ h2 {
 
 small {
   color: color-mix(in srgb, currentColor 75%, transparent);
+}
+
+@media (max-width: 380px) {
+  .price-panel {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
 }
