@@ -258,7 +258,7 @@ function openSelectedSymbol() {
 async function loadCandles() {
   const currentRequest = ++requestId;
   const symbol = activeSymbol;
-  const timeframe = activeTimeframe;
+  const timeframe = elements.timeframe.value;
 
   closeStream();
   livePrice = 0;
@@ -297,5 +297,6 @@ async function loadCandles() {
 }
 
 elements.openSymbol.addEventListener("click", openSelectedSymbol);
+elements.timeframe.addEventListener("change", loadCandles);
 window.addEventListener("beforeunload", closeStream);
 loadCandles();
