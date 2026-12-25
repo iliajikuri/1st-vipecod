@@ -14,6 +14,8 @@ const elements = {
 };
 
 let candles = [];
+let livePrice = 0;
+let lastAnalysisUpdate = 0;
 let requestId = 0;
 let socket = null;
 let reconnectTimer = null;
@@ -93,15 +95,15 @@ function render() {
   if (candles.length === 0) return;
 
   renderAnalysis(candles, {
-    price: elements.price,
     strength: elements.strength,
     similarity: elements.similarity
-  });
+  }, livePrice || candles[candles.length - 1].close);
   drawCandles(elements.chart, candles.slice(-60));
 }
 
 function showLivePrice(value) {
-  elements.price.textContent = formatPrice(value) + " USDT";
+  livePrice = Number(value);
+  elements.price.textContent = formatPrice(livePrice) + " USDT";
 }
 
 function closeStream() {
@@ -162,8 +164,13 @@ function connectStream(symbol, timeframe) {
 
       if (payload.e === "trade" || payload.e === "aggTrade") {
         showLivePrice(payload.p);
+        updateTradeCandle(payload);
+        const analysisNow = Date.now();
+        if (analysisNow - lastAnalysisUpdate >= 1000) {
+          lastAnalysisUpdate = analysisNow;
+          render();
+        }
         elements.connection.textContent = "Онлайн · последняя сделка " + new Date(payload.T || payload.E).toLocaleTimeString("ru-RU");
-        if (timeframe === "15s" || timeframe === "30s") updateTradeCandle(payload);
         return;
       }
 
@@ -188,6 +195,7 @@ function connectStream(symbol, timeframe) {
 
         if (candles.length > 5000) candles = candles.slice(-5000);
         updateChartPrice(candle.close);
+        if (!livePrice) livePrice = candle.close;
         render();
       }
     } catch (error) {
@@ -226,6 +234,8 @@ async function loadCandles() {
   const timeframe = elements.timeframe.value;
 
   closeStream();
+  livePrice = 0;
+  lastAnalysisUpdate = 0;
   elements.price.textContent = "Ожидание сделки…";
   elements.chartPrice.textContent = "Загружаю…";
   elements.connection.textContent = "Загрузка исторических данных…";
