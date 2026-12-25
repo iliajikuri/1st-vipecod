@@ -1,104 +1,45 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Анализ свечей</title>
-<style>
-:root{color-scheme:light dark;--up:#0a8f62;--down:#c23a4f}
-body{font:16px/1.45 system-ui,sans-serif;max-width:46rem;margin:auto;padding:1rem}
-select{font:inherit;padding:.5rem;margin:0 .5rem .5rem 0}
-canvas{width:100%;height:18rem}
-h2{font-size:1.1rem;margin:1.2rem 0 .3rem}
-</style></head><body>
-<h1>Анализ свечей</h1>
-<select id="sym"><option value="BTCUSDT">Биткоин</option><option value="ETHUSDT">Эфир</option><option value="SOLUSDT">Solana</option></select>
-<select id="tf"><option value="5m">5 минут</option><option value="15m">15 минут</option><option value="1h" selected>1 час</option></select>
-<div id="price" role="status">Загружаю…</div>
-<canvas id="cv"></canvas>
-<h2>Сила последней закрытой свечи</h2><div id="str"></div>
-<h2>Что было после похожих ситуаций</h2><div id="sim"></div>
-<p><small>Прошлое не предсказывает будущее. Комиссии не учтены. Это учебный инструмент, а не совет покупать или продавать. Котировки: открытые данные Binance.</small></p>
-<script>
-const $=id=>document.getElementById(id),API='https://data-api.binance.vision/api/v3/klines';
-const H=6,L=5,N=30;
-let data=[],ticket=0;
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>Анализ свечей</title>
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <h1>Анализ свечей</h1>
 
-async function get(sym,tf,end){
-  const r=await fetch(`${API}?symbol=${sym}&interval=${tf}&limit=1000`+(end?'&endTime='+end:''));
-  if(!r.ok)throw new Error(r.status);
-  return (await r.json()).map(k=>({time:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5],close:k[6]}));
-}
-async function load(){
-  const id=++ticket,sym=$('sym').value,tf=$('tf').value;
-  $('price').textContent='Загружаю…';$('str').textContent=$('sim').textContent='';
-  try{
-    let all=await get(sym,tf);
-    for(let i=0;i<4&&all.length;i++){const old=await get(sym,tf,all[0].time-1);all=old.concat(all)}
-    if(id!==ticket)return;
-    data=all;show();
-  }catch(e){if(id===ticket){data=[];$('price').textContent='Не удалось получить данные. Проверьте интернет или доступность Binance в вашей стране.'}}
-}
-async function tick(){
-  const id=ticket;if(!data.length)return;
-  try{
-    const fresh=await get($('sym').value,$('tf').value);
-    if(id!==ticket)return;
-    data=data.filter(k=>k.time<fresh[0].time).concat(fresh);show();
-  }catch(e){$('price').textContent='Связь прервалась, цена может быть устаревшей.'}
-}
-const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+  <label for="sym">Криптовалюта</label>
+  <select id="sym">
+    <option value="BTCUSDT">Биткоин</option>
+    <option value="ETHUSDT">Эфир</option>
+    <option value="SOLUSDT">Solana</option>
+  </select>
 
-function features(d){
-  const f=[];
-  for(let i=20;i<d.length;i++){
-    const w=d.slice(i-20,i),range=avg(w.map(k=>k.h-k.l))||1e-9,vol=avg(w.map(k=>k.v))||1e-9,k=d[i];
-    f[i]=[(k.c-k.o)/range,(k.h-k.l)/range,Math.min(k.v/vol,4)/2];
-  }
-  return f;
-}
-function show(){
-  const d=data.filter(k=>k.close<Date.now()),now=data[data.length-1],last=d[d.length-1];
-  if(d.length<200){$('price').textContent='Мало истории для анализа.';return}
-  $('price').innerHTML=`Цена сейчас: <b>${now.c.toLocaleString('ru-RU')} USDT</b>`;
-  draw(data.slice(-60));
-  const f=features(d),end=d.length-1,[,size,v2]=f[end];
-  const body=Math.abs(last.c-last.o)/((last.h-last.l)||1e-9);
-  const word=body>.6&&size>1.2?'сильная':body<.3?'нерешительная':'обычная';
-  $('str').innerHTML=`${last.c>=last.o?'Зелёная':'Красная'}, <b>${word}</b>. Тело занимает ${(body*100).toFixed(0)}% свечи, размах ${size.toFixed(1)}× от среднего, объём ${v2>=2?'не меньше 4':(v2*2).toFixed(1)}× от среднего.`;
+  <label for="tf">Таймфрейм</label>
+  <select id="tf">
+    <option value="5m">5 минут</option>
+    <option value="15m">15 минут</option>
+    <option value="1h" selected>1 час</option>
+  </select>
 
-  const found=[];let ups=0,total=0;
-  for(let i=20+L-1;i+H<d.length;i++){
-    const ret=(d[i+H].c/d[i].c-1)*100;
-    total++;if(ret>0)ups++;
-    let dist=0;
-    for(let j=0;j<L;j++)for(let m=0;m<3;m++)dist+=(f[i-j][m]-f[end-j][m])**2;
-    if(i<=end-L-H)found.push({i,dist,ret});
-  }
-  found.sort((a,b)=>a.dist-b.dist);
-  const pick=[];
-  for(const x of found){
-    if(pick.every(p=>Math.abs(p.i-x.i)>=L+H))pick.push(x);
-    if(pick.length===N)break;
-  }
-  const r=pick.map(p=>p.ret).sort((a,b)=>a-b),n=r.length;
-  const p=r.filter(x=>x>0).length/n,base=ups/total,noise=2*Math.sqrt(base*(1-base)/n);
-  const med=(r[(n-1)>>1]+r[n>>1])/2;
-  $('sim').innerHTML=`Нашлось ${n} похожих отрезков по ${L} свечей. Через ${H} свечей после них цена была выше в <b>${(p*100).toFixed(0)}%</b> случаев.<br>
-  Обычно, без всякого сходства: ${(base*100).toFixed(0)}%.<br>
-  Типичное изменение ${med.toFixed(2)}%, худшее ${r[0].toFixed(2)}%, лучшее ${r[n-1].toFixed(2)}%.<br>
-  <b>${Math.abs(p-base)<noise?'Разница с обычным в пределах случайности: явного перевеса нет.':'Отличие от обычного заметное, но и оно может быть случайным.'}</b>`;
-}
-function draw(d){
-  const c=$('cv'),g=c.getContext('2d');
-  c.width=c.clientWidth*2;c.height=c.clientHeight*2;
-  const hi=Math.max(...d.map(k=>k.h)),lo=Math.min(...d.map(k=>k.l)),w=c.width/d.length;
-  const y=v=>10+(hi-v)/((hi-lo)||1)*(c.height-20);
-  d.forEach((k,i)=>{
-    g.fillStyle=k.c>=k.o?'#0a8f62':'#c23a4f';
-    const x=i*w+w/2;
-    g.fillRect(x-1,y(k.h),2,y(k.l)-y(k.h));
-    g.fillRect(i*w+w*.15,y(Math.max(k.o,k.c)),w*.7,Math.max(2,Math.abs(y(k.o)-y(k.c))));
-  });
-}
-$('sym').onchange=$('tf').onchange=load;
-setInterval(tick,15000);
-load();
-</script></body></html>
+  <div id="price" role="status" aria-live="polite">Загружаю…</div>
+  <canvas id="cv" aria-label="График японских свечей"></canvas>
+
+  <h2>Сила последней закрытой свечи</h2>
+  <div id="str"></div>
+
+  <h2>Что было после похожих ситуаций</h2>
+  <div id="sim"></div>
+
+  <p>
+    <small>
+      Прошлое не предсказывает будущее. Комиссии не учтены. Это учебный инструмент,
+      а не совет покупать или продавать. Котировки: открытые данные Binance.
+    </small>
+  </p>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
