@@ -252,7 +252,7 @@ function openSelectedSymbol() {
   const url = new URL(window.location.href);
   url.searchParams.set("symbol", symbol);
   url.searchParams.set("tf", elements.timeframe.value);
-  window.open(url.toString(), "_blank");
+  window.open(url.toString(), "_blank", "noopener");
 }
 
 async function loadCandles() {
