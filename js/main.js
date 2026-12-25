@@ -6,6 +6,7 @@ const elements = {
   symbol: document.getElementById("sym"),
   timeframe: document.getElementById("tf"),
   price: document.getElementById("price"),
+  connection: document.getElementById("connection"),
   chart: document.getElementById("cv"),
   strength: document.getElementById("str"),
   similarity: document.getElementById("sim")
@@ -13,6 +14,10 @@ const elements = {
 
 let candles = [];
 let requestId = 0;
+let socket = null;
+let reconnectTimer = null;
+let reconnectDelay = 1000;
+let streamGeneration = 0;
 
 function render() {
   if (candles.length === 0) return;
@@ -25,12 +30,111 @@ function render() {
   drawCandles(elements.chart, candles.slice(-60));
 }
 
+function showLivePrice(value) {
+  elements.price.textContent =
+    "Цена сейчас: " + Number(value).toLocaleString("ru-RU", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 8
+    }) + " USDT";
+}
+
+function closeStream() {
+  streamGeneration += 1;
+  window.clearTimeout(reconnectTimer);
+  reconnectTimer = null;
+
+  if (socket) {
+    socket.onopen = null;
+    socket.onmessage = null;
+    socket.onerror = null;
+    socket.onclose = null;
+    socket.close();
+    socket = null;
+  }
+}
+
+function connectStream(symbol, timeframe) {
+  closeStream();
+  const generation = streamGeneration;
+  const normalizedSymbol = symbol.toLowerCase();
+  const streams = normalizedSymbol + "@trade/" +
+    normalizedSymbol + "@kline_" + timeframe;
+  const url = "wss://stream.binance.com:9443/stream?streams=" + streams;
+
+  elements.connection.textContent = "Подключение к Binance…";
+  socket = new WebSocket(url);
+
+  socket.onopen = () => {
+    if (generation !== streamGeneration) return;
+    reconnectDelay = 1000;
+    elements.connection.textContent = "Онлайн · данные Binance";
+  };
+
+  socket.onmessage = (event) => {
+    if (generation !== streamGeneration) return;
+
+    try {
+      const message = JSON.parse(event.data);
+      const payload = message.data;
+      if (!payload) return;
+
+      if (payload.e === "trade") {
+        showLivePrice(payload.p);
+        return;
+      }
+
+      if (payload.e === "kline" && payload.k) {
+        const kline = payload.k;
+        const candle = {
+          time: kline.t,
+          open: Number(kline.o),
+          high: Number(kline.h),
+          low: Number(kline.l),
+          close: Number(kline.c),
+          volume: Number(kline.v),
+          closeTime: kline.T
+        };
+
+        const lastIndex = candles.length - 1;
+        if (lastIndex >= 0 && candles[lastIndex].time === candle.time) {
+          candles[lastIndex] = candle;
+        } else {
+          candles.push(candle);
+        }
+
+        if (candles.length > 5000) candles = candles.slice(-5000);
+        render();
+      }
+    } catch (error) {
+      console.error("Ошибка обработки потока Binance:", error);
+    }
+  };
+
+  socket.onerror = () => {
+    if (generation === streamGeneration) {
+      elements.connection.textContent = "Проблема соединения. Переподключение…";
+    }
+  };
+
+  socket.onclose = () => {
+    if (generation !== streamGeneration) return;
+
+    elements.connection.textContent = "Соединение потеряно. Переподключение…";
+    reconnectTimer = window.setTimeout(() => {
+      if (generation === streamGeneration) connectStream(symbol, timeframe);
+    }, reconnectDelay);
+    reconnectDelay = Math.min(reconnectDelay * 2, 30000);
+  };
+}
+
 async function loadCandles() {
   const currentRequest = ++requestId;
   const symbol = elements.symbol.value;
   const timeframe = elements.timeframe.value;
 
-  elements.price.textContent = "Загружаю…";
+  closeStream();
+  elements.price.textContent = "Загружаю историю…";
+  elements.connection.textContent = "Загрузка исторических данных…";
   elements.strength.textContent = "";
   elements.similarity.textContent = "";
 
@@ -39,42 +143,29 @@ async function loadCandles() {
 
     for (let page = 0; page < 4 && history.length > 0; page += 1) {
       const older = await getCandles(symbol, timeframe, history[0].time - 1);
+      if (older.length === 0) break;
       history = older.concat(history);
     }
 
     if (currentRequest !== requestId) return;
+
     candles = history;
+    const latest = candles[candles.length - 1];
+    if (latest) showLivePrice(latest.close);
     render();
+    connectStream(symbol, timeframe);
   } catch (error) {
     if (currentRequest !== requestId) return;
+
     candles = [];
     elements.price.textContent =
       "Не удалось получить данные. Проверьте интернет или доступность Binance в вашей стране.";
+    elements.connection.textContent = "Нет данных";
     console.error("Не удалось загрузить свечи Binance:", error);
-  }
-}
-
-async function refreshCandles() {
-  const currentRequest = requestId;
-  if (candles.length === 0) return;
-
-  try {
-    const fresh = await getCandles(elements.symbol.value, elements.timeframe.value);
-    if (currentRequest !== requestId) return;
-
-    candles = candles
-      .filter((candle) => candle.time < fresh[0].time)
-      .concat(fresh);
-    render();
-  } catch (error) {
-    if (currentRequest === requestId) {
-      elements.price.textContent = "Связь прервалась, цена может быть устаревшей.";
-    }
-    console.error("Не удалось обновить свечи Binance:", error);
   }
 }
 
 elements.symbol.addEventListener("change", loadCandles);
 elements.timeframe.addEventListener("change", loadCandles);
-window.setInterval(refreshCandles, 15000);
+window.addEventListener("beforeunload", closeStream);
 loadCandles();
