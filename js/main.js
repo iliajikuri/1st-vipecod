@@ -26,6 +26,55 @@ const websocketEndpoints = [
   "wss://stream.binance.com:9443"
 ];
 
+function intervalMs(timeframe) {
+  if (timeframe === "15s") return 15000;
+  if (timeframe === "30s") return 30000;
+  if (timeframe === "1m") return 60000;
+  if (timeframe === "5m") return 300000;
+  if (timeframe === "15m") return 900000;
+  return 3600000;
+}
+
+function mergeHistoryPages(older, newer) {
+  const merged = new Map();
+  for (const candle of [...older, ...newer]) {
+    const existing = merged.get(candle.time);
+    if (!existing) {
+      merged.set(candle.time, { ...candle });
+    } else {
+      existing.high = Math.max(existing.high, candle.high);
+      existing.low = Math.min(existing.low, candle.low);
+      existing.volume += candle.volume;
+      if (candle.time >= existing.time) existing.close = candle.close;
+      if (candle.time < existing.time) existing.open = candle.open;
+    }
+  }
+  return [...merged.values()].sort((a, b) => a.time - b.time);
+}
+
+function updateTradeCandle(trade) {
+  const timeframe = elements.timeframe.value;
+  const duration = intervalMs(timeframe);
+  const time = Math.floor(Number(trade.T) / duration) * duration;
+  const price = Number(trade.p);
+  const quantity = Number(trade.q);
+  const last = candles[candles.length - 1];
+
+  if (!last || last.time !== time) {
+    candles.push({
+      time, open: price, high: price, low: price, close: price,
+      volume: quantity, closeTime: time + duration - 1
+    });
+  } else {
+    last.high = Math.max(last.high, price);
+    last.low = Math.min(last.low, price);
+    last.close = price;
+    last.volume += quantity;
+  }
+  if (candles.length > 5000) candles = candles.slice(-5000);
+  render();
+}
+
 function render() {
   if (candles.length === 0) return;
 
@@ -67,8 +116,8 @@ function connectStream(symbol, timeframe) {
   closeStream();
   const generation = streamGeneration;
   const normalizedSymbol = symbol.toLowerCase();
-  const streams = normalizedSymbol + "@trade/" +
-    normalizedSymbol + "@kline_" + timeframe;
+  const isCustomInterval = timeframe === "15s" || timeframe === "30s";
+  const streams = normalizedSymbol + "@trade" + (isCustomInterval ? "" : "/" + normalizedSymbol + "@kline_" + timeframe);
   const endpoint = websocketEndpoints[endpointIndex];
   const url = endpoint + "/stream?streams=" + streams;
 
@@ -105,6 +154,7 @@ function connectStream(symbol, timeframe) {
       if (payload.e === "trade" || payload.e === "aggTrade") {
         showLivePrice(payload.p);
         elements.connection.textContent = "Онлайн · последняя сделка " + new Date(payload.T || payload.E).toLocaleTimeString("ru-RU");
+        if (timeframe === "15s" || timeframe === "30s") updateTradeCandle(payload);
         return;
       }
 
@@ -177,7 +227,7 @@ async function loadCandles() {
     for (let page = 0; page < 4 && history.length > 0; page += 1) {
       const older = await getCandles(symbol, timeframe, history[0].time - 1);
       if (older.length === 0) break;
-      history = older.concat(history);
+      history = mergeHistoryPages(older, history);
     }
 
     if (currentRequest !== requestId) return;
