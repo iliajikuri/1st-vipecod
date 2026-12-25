@@ -90,3 +90,93 @@ small {
     gap: 0.75rem;
   }
 }
+
+/* Historical similarity analysis */
+.similarity-total {
+  margin: 0.35rem 0 0.65rem;
+  color: color-mix(in srgb, currentColor 68%, transparent);
+  font-size: 0.82rem;
+}
+.similarity-summary {
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+.similarity-row {
+  padding: 0.75rem 0.85rem;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+}
+.similarity-row:last-child { border-bottom: 0; }
+.similarity-row-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: color-mix(in srgb, currentColor 68%, transparent);
+  font-size: 0.78rem;
+}
+.similarity-count { white-space: nowrap; }
+.similarity-direction {
+  margin-top: 0.2rem;
+  font-weight: 700;
+}
+.similarity-price {
+  margin-top: 0.1rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.is-up { color: var(--up); }
+.is-down { color: var(--down); }
+.is-unavailable {
+  display: grid;
+  gap: 0.2rem;
+  color: color-mix(in srgb, currentColor 58%, transparent);
+  font-size: 0.82rem;
+}
+.similarity-horizon { font-weight: 650; }
+.similarity-details {
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  border-radius: 0.75rem;
+}
+.similarity-details summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.similarity-select-label {
+  display: block;
+  margin-top: 0.75rem;
+  font-size: 0.82rem;
+}
+#similarity-horizon-select {
+  display: block;
+  width: 100%;
+  margin: 0.3rem 0 0.75rem;
+  padding: 0.55rem;
+  font: inherit;
+}
+.similarity-detail-count {
+  margin-bottom: 0.5rem;
+  color: color-mix(in srgb, currentColor 68%, transparent);
+  font-size: 0.82rem;
+}
+.similarity-stats { display: grid; gap: 0.5rem; }
+.similarity-stat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.1rem 0.75rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+}
+.similarity-stat span { font-size: 0.82rem; }
+.similarity-stat b { text-align: right; }
+.similarity-stat strong {
+  grid-column: 1 / -1;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.similarity-note {
+  color: color-mix(in srgb, currentColor 68%, transparent);
+  font-size: 0.85rem;
+}
