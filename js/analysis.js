@@ -1,5 +1,6 @@
 const LOOKBACK = 6;
 const MATCH_COUNT = 35;
+const MIN_DISPLAY_CHANGE_PERCENT = 3;
 const SUMMARY_HORIZONS = [
   { label: "15 секунд", ms: 15_000 },
   { label: "1 минута", ms: 60_000 },
@@ -132,6 +133,12 @@ function renderHorizonSummary(horizon, candles, features, currentIndex, candleMs
 
   const stats = getStats(matches);
   const value = stats.mean;
+  if (Math.abs(value) < MIN_DISPLAY_CHANGE_PERCENT) {
+    return `<div class="similarity-row is-unavailable">
+      <span class="similarity-horizon">Через ${horizon.label}</span>
+      <span>Среднее изменение меньше установленного порога ±${MIN_DISPLAY_CHANGE_PERCENT}%</span>
+    </div>`;
+  }
   const direction = value >= 0 ? "Повышение" : "Понижение";
   const price = priceAt(currentPrice, value);
   const className = value >= 0 ? "is-up" : "is-down";
@@ -163,18 +170,23 @@ function renderDetails(horizon, candles, features, currentIndex, candleMs, now, 
     ["Лучший результат", stats.best],
     ["Худший результат", stats.worst]
   ];
+  const visibleRows = rows.filter(([, change]) =>
+    Math.abs(change) >= MIN_DISPLAY_CHANGE_PERCENT
+  );
 
   return `<div class="similarity-detail-count">Завершённых аналогов: <b>${stats.count}</b></div>
-    <div class="similarity-stats">
-      ${rows.map(([label, change]) => {
-        const className = change >= 0 ? "is-up" : "is-down";
-        return `<div class="similarity-stat">
-          <span>${label}</span>
-          <b class="${className}">${formatPercent(change)}</b>
-          <strong>${formatPrice(priceAt(currentPrice, change))} USDT</strong>
-        </div>`;
-      }).join("")}
-    </div>`;
+    ${visibleRows.length
+      ? `<div class="similarity-stats">
+          ${visibleRows.map(([label, change]) => {
+            const className = change >= 0 ? "is-up" : "is-down";
+            return `<div class="similarity-stat">
+              <span>${label}</span>
+              <b class="${className}">${formatPercent(change)}</b>
+              <strong>${formatPrice(priceAt(currentPrice, change))} USDT</strong>
+            </div>`;
+          }).join("")}
+        </div>`
+      : '<p class="similarity-note">Все статистические изменения меньше установленного порога ±3%.</p>'}`;
 }
 
 /** Render candle strength and live historical-similarity statistics. */
