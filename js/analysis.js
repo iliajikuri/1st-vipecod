@@ -214,6 +214,7 @@ export function renderAnalysis(candles, elements, currentPrice) {
     renderHorizonSummary(horizon, candles, features, currentIndex, candleMs, now, livePrice)
   ).join("");
 
+  const detailsOpen = elements.similarity.querySelector(".similarity-details")?.open || false;
   const selectedHorizon = elements.similarity.querySelector("#similarity-horizon-select")?.value
     || "300000";
   const selected = DETAIL_HORIZONS.find((item) => String(item.ms) === selectedHorizon) || DETAIL_HORIZONS[5];
@@ -221,7 +222,7 @@ export function renderAnalysis(candles, elements, currentPrice) {
   elements.similarity.innerHTML = `
     <div class="similarity-total">Найдено похожих исторических ситуаций. Для каждого горизонта учитываются только примеры, у которых этот период уже полностью завершился.</div>
     <div class="similarity-summary">${summaries}</div>
-    <details class="similarity-details">
+    <details class="similarity-details" ${detailsOpen ? "open" : ""}>
       <summary>Подробнее</summary>
       <label class="similarity-select-label" for="similarity-horizon-select">Горизонт анализа</label>
       <select id="similarity-horizon-select">
