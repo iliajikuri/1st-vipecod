@@ -1,6 +1,6 @@
 const LOOKBACK = 6;
 const MATCH_COUNT = 35;
-const MIN_DISPLAY_CHANGE_PERCENT = 3;
+const MIN_DISPLAY_CHANGE_PERCENT = 1.5;
 const SUMMARY_HORIZONS = [
   { label: "15 секунд", ms: 15_000 },
   { label: "1 минута", ms: 60_000 },
@@ -186,7 +186,7 @@ function renderDetails(horizon, candles, features, currentIndex, candleMs, now, 
             </div>`;
           }).join("")}
         </div>`
-      : '<p class="similarity-note">Все статистические изменения меньше установленного порога ±3%.</p>'}`;
+      : '<p class="similarity-note">Все статистические изменения меньше установленного порога ±${MIN_DISPLAY_CHANGE_PERCENT}%.</p>'}`;
 }
 
 /** Render candle strength and live historical-similarity statistics. */
