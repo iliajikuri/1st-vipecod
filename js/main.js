@@ -18,6 +18,12 @@ let socket = null;
 let reconnectTimer = null;
 let reconnectDelay = 1000;
 let streamGeneration = 0;
+let endpointIndex = 0;
+const websocketEndpoints = [
+  "wss://stream.binance.com:443",
+  "wss://data-stream.binance.vision:443",
+  "wss://stream.binance.com:9443"
+];
 
 function render() {
   if (candles.length === 0) return;
@@ -33,8 +39,9 @@ function render() {
 function showLivePrice(value) {
   elements.price.textContent =
     "Цена сейчас: " + Number(value).toLocaleString("ru-RU", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 8
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 12,
+      useGrouping: true
     }) + " USDT";
 }
 
@@ -59,15 +66,21 @@ function connectStream(symbol, timeframe) {
   const normalizedSymbol = symbol.toLowerCase();
   const streams = normalizedSymbol + "@trade/" +
     normalizedSymbol + "@kline_" + timeframe;
-  const url = "wss://stream.binance.com:9443/stream?streams=" + streams;
+  const endpoint = websocketEndpoints[endpointIndex];
+  const url = endpoint + "/stream?streams=" + streams;
 
-  elements.connection.textContent = "Подключение к Binance…";
-  socket = new WebSocket(url);
+  elements.connection.textContent = "Подключение к Binance (" + (endpointIndex + 1) + "/" + websocketEndpoints.length + ")…";
+  try {
+    socket = new WebSocket(url);
+  } catch (error) {
+    scheduleReconnect(symbol, timeframe, generation, error);
+    return;
+  }
 
   socket.onopen = () => {
     if (generation !== streamGeneration) return;
     reconnectDelay = 1000;
-    elements.connection.textContent = "Онлайн · данные Binance";
+    elements.connection.textContent = "Онлайн · Binance · " + endpoint.replace("wss://", "");
   };
 
   socket.onmessage = (event) => {
@@ -78,8 +91,9 @@ function connectStream(symbol, timeframe) {
       const payload = message.data;
       if (!payload) return;
 
-      if (payload.e === "trade") {
+      if (payload.e === "trade" || payload.e === "aggTrade") {
         showLivePrice(payload.p);
+        elements.connection.textContent = "Онлайн · последняя сделка " + new Date(payload.T || payload.E).toLocaleTimeString("ru-RU");
         return;
       }
 
@@ -118,13 +132,19 @@ function connectStream(symbol, timeframe) {
 
   socket.onclose = () => {
     if (generation !== streamGeneration) return;
-
-    elements.connection.textContent = "Соединение потеряно. Переподключение…";
-    reconnectTimer = window.setTimeout(() => {
-      if (generation === streamGeneration) connectStream(symbol, timeframe);
-    }, reconnectDelay);
-    reconnectDelay = Math.min(reconnectDelay * 2, 30000);
+    scheduleReconnect(symbol, timeframe, generation);
   };
+}
+
+function scheduleReconnect(symbol, timeframe, generation, error) {
+  if (generation !== streamGeneration) return;
+  if (error) console.error("Ошибка создания WebSocket Binance:", error);
+  endpointIndex = (endpointIndex + 1) % websocketEndpoints.length;
+  elements.connection.textContent = "Нет соединения. Пробую другой адрес Binance…";
+  reconnectTimer = window.setTimeout(() => {
+    if (generation === streamGeneration) connectStream(symbol, timeframe);
+  }, reconnectDelay);
+  reconnectDelay = Math.min(reconnectDelay * 2, 30000);
 }
 
 async function loadCandles() {
