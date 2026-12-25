@@ -27,7 +27,18 @@
     <option value="1h" selected>1 час</option>
   </select>
 
-  <div id="price" role="status" aria-live="polite">Загружаю…</div>
+  <section class="price-panel" aria-label="Рыночные цены">
+    <div class="price-main">
+      <span class="price-label">Последняя сделка Binance</span>
+      <div id="price" role="status" aria-live="polite">Загружаю…</div>
+      <span class="price-hint">Цена последней исполненной сделки</span>
+    </div>
+    <div class="price-chart">
+      <span class="price-label">Цена на графике</span>
+      <div id="chart-price" role="status" aria-live="polite">Ожидание данных…</div>
+      <span class="price-hint">Последняя цена текущей свечи</span>
+    </div>
+  </section>
   <div id="connection" aria-live="polite">Подключение…</div>
   <canvas id="cv" aria-label="График японских свечей"></canvas>
 
