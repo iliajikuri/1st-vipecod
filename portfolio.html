@@ -99,6 +99,5 @@ async function initPortfolio(){
 }
 $('signOut').addEventListener('click',async()=>{await supabase.auth.signOut();window.location.href='./auth.html';});
 await initPortfolio();
-supabase.auth.onAuthStateChange((_event,session)=>{if((session?.user?.id||null)!==(currentUser?.id||null))window.location.reload();});
 setInterval(()=>{if(positions.length)refreshAll()},60000);
 </script></body></html>
