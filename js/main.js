@@ -1,6 +1,6 @@
-import { getCandles, getLatestTrade } from "./binance.js?v=20261226-3";
-import { drawCandles } from "./chart.js?v=20261226-3";
-import { renderAnalysis } from "./analysis.js?v=20261226-3";
+import { getCandles, getLatestTrade } from "./binance.js?v=20261226-4";
+import { drawCandles } from "./chart.js?v=20261226-4";
+import { renderAnalysis } from "./analysis.js?v=20261226-4";
 
 const elements = {
   symbol: document.getElementById("sym"),
@@ -256,7 +256,12 @@ function openSelectedSymbol() {
   const url = new URL(window.location.href);
   url.searchParams.set("symbol", symbol);
   url.searchParams.set("tf", elements.timeframe.value);
-  window.open(url.toString(), "_blank", "noopener");
+  const opened = window.open(url.toString(), "_blank");
+  if (opened) {
+    opened.opener = null;
+  } else {
+    window.location.assign(url.toString());
+  }
 }
 
 async function loadCandles() {
