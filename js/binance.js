@@ -46,3 +46,17 @@ export async function getCandles(symbol, interval, endTime) {
     closeTime: row[6]
   }));
 }
+
+
+/** Load the most recent executed spot trade for an immediate initial price. */
+export async function getLatestTrade(symbol) {
+  const params = new URLSearchParams({ symbol, limit: "1" });
+  const response = await fetch("https://data-api.binance.vision/api/v3/trades?" + params.toString());
+  if (!response.ok) throw new Error("Binance trades API error: " + response.status);
+
+  const trades = await response.json();
+  if (!Array.isArray(trades) || trades.length === 0) return null;
+
+  const trade = trades[trades.length - 1];
+  return { price: Number(trade.price), time: Number(trade.time) };
+}
