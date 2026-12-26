@@ -177,7 +177,7 @@ function renderDetails(horizon, candles, features, currentIndex, candleMs, now, 
             </div>`;
           }).join("")}
         </div>`
-      : '<p class="similarity-note">Все статистические изменения меньше установленного порога ±${MIN_DISPLAY_CHANGE_PERCENT}%.</p>'}`;
+      : '<p class="similarity-note">Нет статистических значений для отображения.</p>'}`;
 }
 
 /** Render candle strength and live historical-similarity statistics. */
