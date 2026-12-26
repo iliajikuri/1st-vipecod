@@ -144,8 +144,8 @@ async function translateText(value){
     try{sessionStorage.setItem(key,translated);}catch{}
     return translated;
   }catch{
-    // Do not silently leave English text in the news feed if translation fails.
-    return "Перевод этого текста временно недоступен.";
+    // If translation is unavailable, preserve and display the original text.
+    return original;
   }
 }
 async function translateNewsItems(items){
