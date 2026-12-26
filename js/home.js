@@ -1,3 +1,12 @@
+const legacyParams = new URLSearchParams(window.location.search);
+if (legacyParams.has("symbol") || legacyParams.has("tf")) {
+  const legacyTarget = new URL("./crypto.html", window.location.href);
+  for (const key of ["symbol", "tf"]) {
+    if (legacyParams.has(key)) legacyTarget.searchParams.set(key, legacyParams.get(key));
+  }
+  window.location.replace(legacyTarget.toString());
+}
+
 const CORS_PROXY = "https://proxy.cors.dev/";
 const RSS_FEEDS = [
   { url: "https://feeds.bbci.co.uk/news/world/rss.xml", target: "world-news", tag: "Мир" },
