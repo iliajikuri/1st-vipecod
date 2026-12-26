@@ -162,7 +162,7 @@ async function translateNewsItems(items){
   return result;
 }
 function yahooSymbol(ticker){
-  return region==="US"?String(ticker).replace(/\\./g,"-"):String(ticker);
+  return region==="US"?String(ticker).replace(/\./g,"-"):String(ticker);
 }
 async function loadPriceHistory(ticker){
   const symbol=yahooSymbol(ticker);
