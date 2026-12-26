@@ -127,27 +127,49 @@ function populateSelect(){
   if(companies.some(c=>(region==="US"?c[0]:c.ticker)===previous))els.company.value=previous;
 }
 async function translateText(value){
-  const original=String(value||"").trim();if(!original)return original;
+  const original=String(value||"").trim();if(!original)return "";
   const key="ru-translation:"+original;
   try{
     const cached=sessionStorage.getItem(key);if(cached)return cached;
+  }catch{}
+  try{
     const url=new URL("https://translate.googleapis.com/translate_a/single");
     url.search=new URLSearchParams({client:"gtx",sl:"auto",tl:"ru",dt:"t",q:original});
-    const response=await fetch(url);if(!response.ok)throw new Error("translation");
-    const data=await response.json(),translated=(data[0]||[]).map(x=>x[0]||"").join("").trim();
-    if(translated)sessionStorage.setItem(key,translated);
-    return translated||original;
-  }catch{return original;}
+    const response=await fetch(url.toString());
+    if(!response.ok)throw new Error("translation HTTP "+response.status);
+    const data=await response.json();
+    const translated=(data[0]||[]).map(part=>part[0]||"").join("").trim();
+    if(!translated)throw new Error("empty translation");
+    try{sessionStorage.setItem(key,translated);}catch{}
+    return translated;
+  }catch{
+    // Do not silently leave English text in the news feed if translation fails.
+    return "Перевод этого текста временно недоступен.";
+  }
+}
+async function translateNewsItems(items){
+  const result=[];
+  // Small batches reduce the chance of the translation service rejecting requests.
+  for(let i=0;i<items.length;i+=3){
+    const batch=await Promise.all(items.slice(i,i+3).map(async item=>({
+      ...item,
+      title:await translateText(item.title||""),
+      summary:await translateText(item.summary||"")
+    })));
+    result.push(...batch);
+  }
+  return result;
 }
 async function renderNews(items){
   if(!items.length){els.news.innerHTML='<div class="empty">Для выбранной компании пока нет публикаций в доступной выборке.</div>';return;}
+  els.news.innerHTML='<div class="empty">Перевожу заголовки и описания новостей на русский…</div>';
   const ordered=[...items].sort((a,b)=>dateValue(b)-dateValue(a)).slice(0,10);
-  const translated=await Promise.all(ordered.map(async x=>({...x,title:await translateText(x.title),summary:await translateText(x.summary||"")})));
+  const translated=await translateNewsItems(ordered);
   els.news.innerHTML=translated.map(item=>{
     const label=sentiment(item),tone=label==="positive"?"positive":label==="negative"?"negative":"neutral";
-    const pub=item.publisher?.name||item.source||"Google News";
+    const pub=item.publisher?.name||item.source||"Источник";
     const url=/^https:\/\//i.test(item.url||"")?item.url:"";
-    return '<article><div class="meta"><span>'+escapeHtml(dateText(item.published||item.pubDate))+'</span><span>·</span><span>'+escapeHtml(pub)+'</span><span>·</span><span class="'+tone+'">'+(label==="positive"?"Позитивный заголовок":label==="negative"?"Негативный заголовок":"Нейтральный заголовок")+'</span></div><h3>'+escapeHtml(item.title||"Без заголовка")+'</h3><p>'+escapeHtml(item.summary||"Краткое описание отсутствует. Открой оригинал, чтобы прочитать подробности.")+'</p>'+(url?'<a class="article-link" href="'+escapeHtml(url)+'" target="_blank" rel="noopener noreferrer">Открыть оригинал ↗</a>':"")+'</article>';
+    return '<article><div class="meta"><span>'+escapeHtml(dateText(item.published||item.pubDate))+'</span><span>·</span><span>'+escapeHtml(pub)+'</span><span>·</span><span class="'+tone+'">'+(label==="positive"?"Позитивный заголовок":label==="negative"?"Негативный заголовок":"Нейтральный заголовок")+'</span></div><h3>'+escapeHtml(item.title||"Без заголовка")+'</h3>'+(item.summary?'<p>'+escapeHtml(item.summary)+'</p>':'<p>Краткое описание отсутствует.</p>')+(url?'<a class="article-link" href="'+escapeHtml(url)+'" target="_blank" rel="noopener noreferrer">Открыть оригинал ↗</a>':"")+'</article>';
   }).join("");
 }
 async function cachedFetch(key,url){
