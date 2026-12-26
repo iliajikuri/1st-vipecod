@@ -1,114 +1,72 @@
 <!doctype html>
-<html lang="ru">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#111827">
-<title>Мой капитал · Инвестиционный портфель</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#111827"><title>Мой капитал</title>
 <style>
 :root{color-scheme:light dark;--muted:color-mix(in srgb,currentColor 62%,transparent);--line:color-mix(in srgb,currentColor 16%,transparent);--surface:color-mix(in srgb,currentColor 5%,transparent);--accent:#65a6ff}
-*{box-sizing:border-box}body{max-width:64rem;margin:auto;padding:1rem;font:16px/1.5 system-ui,sans-serif}a{color:inherit;text-decoration:none}
-header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:.25rem 0 1rem}.brand{display:flex;align-items:center;gap:.7rem}.mark{width:2.5rem;height:2.5rem;display:grid;place-items:center;border-radius:.7rem;background:#25364c;color:white;font-weight:800;font-size:1.2rem}
-h1{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.15;margin:1.2rem 0 .25rem}.muted,.hint{color:var(--muted)}.intro{margin:.2rem 0 1.2rem;color:var(--muted)}
-nav{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0}nav a,.btn{border:1px solid var(--line);border-radius:999px;padding:.55rem .85rem;font:inherit;background:var(--surface);color:inherit}nav a.active{border-color:var(--accent)}
-.panel{border:1px solid var(--line);border-radius:1rem;padding:1rem;margin:1rem 0;background:var(--surface)}h2{font-size:1.12rem;margin:0 0 .8rem}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.65rem}.stat{border:1px solid var(--line);border-radius:.8rem;padding:.8rem;min-width:0}.stat small{display:block;color:var(--muted);font-size:.75rem}.stat strong{display:block;font-size:1.2rem;overflow-wrap:anywhere;margin-top:.25rem}
-.formgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem}.field{display:flex;flex-direction:column;gap:.25rem;min-width:0}.field label{font-size:.78rem;color:var(--muted)}input,select{width:100%;min-width:0;border:1px solid var(--line);border-radius:.65rem;padding:.7rem;background:transparent;color:inherit;font:inherit}button{cursor:pointer}.actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem}.btn.primary{background:#25364c;color:white;border-color:#25364c}.btn.danger{color:#e77}
-.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{text-align:left;padding:.65rem .5rem;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-weight:600}.empty{padding:1rem;border:1px dashed var(--line);border-radius:.8rem;color:var(--muted)}
-.resultgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem}.result{padding:.8rem;border:1px solid var(--line);border-radius:.8rem}.result small{display:block;color:var(--muted)}.result strong{display:block;font-size:1.3rem;margin-top:.2rem}
-.note{font-size:.82rem;color:var(--muted);line-height:1.5}.warning{border-left:3px solid #d59b38;padding:.65rem .8rem;background:var(--surface);font-size:.84rem;margin:.7rem 0}
-footer{font-size:.75rem;color:var(--muted);margin:2rem 0}
-@media(max-width:650px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.resultgrid{grid-template-columns:1fr}}
-@media(max-width:390px){.formgrid{grid-template-columns:1fr}}
-</style>
-</head>
+*{box-sizing:border-box}body{max-width:60rem;margin:auto;padding:1rem;font:16px/1.5 system-ui,sans-serif}a{color:inherit;text-decoration:none}
+header{display:flex;align-items:center;gap:.7rem;border-bottom:1px solid var(--line);padding:.25rem 0 1rem}.mark{width:2.5rem;height:2.5rem;display:grid;place-items:center;border-radius:.7rem;background:#25364c;color:white;font-weight:800;font-size:1.2rem}
+nav{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0}nav a,.btn{border:1px solid var(--line);border-radius:999px;padding:.5rem .8rem;background:var(--surface);color:inherit;font:inherit}nav a.active{border-color:var(--accent)}
+h1{font-size:clamp(1.7rem,5vw,2.3rem);margin:1.1rem 0 .2rem}.muted,.note{color:var(--muted)}.note{font-size:.8rem;line-height:1.5}.panel{border:1px solid var(--line);border-radius:1rem;padding:1rem;margin:1rem 0;background:var(--surface)}
+.form{display:grid;grid-template-columns:2fr 1fr 1fr;gap:.7rem}.field{display:flex;flex-direction:column;gap:.25rem;min-width:0}.field label{font-size:.78rem;color:var(--muted)}input{width:100%;min-width:0;border:1px solid var(--line);border-radius:.65rem;padding:.7rem;background:transparent;color:inherit;font:inherit}
+.btn.primary{background:#25364c;color:white;border-color:#25364c}.btn:disabled{opacity:.55}.actions{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-top:.8rem}
+.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem}.stat{border:1px solid var(--line);border-radius:.8rem;padding:.8rem}.stat small{display:block;color:var(--muted);font-size:.75rem}.stat strong{display:block;font-size:1.25rem;margin-top:.25rem;overflow-wrap:anywhere}
+.position{border:1px solid var(--line);border-radius:.8rem;padding:.85rem;margin:.65rem 0}.poshead{display:flex;justify-content:space-between;gap:.6rem;align-items:flex-start}.posname{font-weight:700}.posmeta{font-size:.78rem;color:var(--muted)}.posstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin-top:.65rem}.posstats small{display:block;color:var(--muted);font-size:.72rem}.posstats strong{font-size:.95rem;overflow-wrap:anywhere}.positive{color:#39ad75}.negative{color:#df7777}.remove{border:0;background:none;color:#df7777;font-size:1.2rem;padding:.1rem .35rem}
+#status{font-size:.8rem;color:var(--muted);min-height:1.2rem}.warning{font-size:.8rem;color:var(--muted);border-left:3px solid #d59b38;padding:.5rem .7rem;margin:.8rem 0}footer{font-size:.75rem;color:var(--muted);margin:2rem 0}
+@media(max-width:650px){.form{grid-template-columns:1fr 1fr}.form .field:first-child{grid-column:1/-1}.summary{grid-template-columns:1fr 1fr}.posstats{grid-template-columns:1fr 1fr}}
+@media(max-width:390px){.form{grid-template-columns:1fr}.form .field:first-child{grid-column:auto}}
+</style></head>
 <body>
-<header><a class="brand" href="./index.html" aria-label="На главную"><span class="mark">N</span><strong>Мой капитал</strong></a><span class="muted" id="today"></span></header>
+<header><a href="./index.html" aria-label="На главную"><span class="mark">N</span></a><strong>Мой капитал</strong></header>
 <nav><a href="./crypto.html">Криптовалюты</a><a href="./company-news.html">Акции</a><a class="active" href="./portfolio.html">Мой капитал</a></nav>
-<h1>Мой капитал</h1><p class="intro">Личный портфель, дивиденды и сценарии долгосрочного накопления.</p>
-<div class="warning">Это первая версия личного трекера. Данные сохраняются только в этом браузере на этом устройстве. Они не синхронизируются между iPhone и iPad. Не вводи пароли, данные брокера или API-ключи.</div>
-<section class="stats">
-<div class="stat"><small>Текущая стоимость</small><strong id="totalValue">€0,00</strong></div>
-<div class="stat"><small>Вложено по себестоимости</small><strong id="totalCost">€0,00</strong></div>
-<div class="stat"><small>Нереализованный результат</small><strong id="totalGain">€0,00</strong></div>
-<div class="stat"><small>Ожидаемые дивиденды / год, до налогов</small><strong id="grossDividends">€0,00</strong></div>
-</section>
+<h1>Мой капитал</h1><p class="muted">Добавь покупку. Текущие котировки и дивиденды обновляются автоматически.</p>
 <section class="panel">
-<h2>Добавить позицию</h2>
-<div class="formgrid">
-<div class="field"><label for="ticker">Тикер</label><input id="ticker" placeholder="AAPL" maxlength="12"></div>
-<div class="field"><label for="company">Компания</label><input id="company" placeholder="Apple"></div>
-<div class="field"><label for="shares">Количество акций</label><input id="shares" type="number" min="0" step="any" placeholder="10"></div>
-<div class="field"><label for="buyPrice">Средняя цена покупки, €</label><input id="buyPrice" type="number" min="0" step="any" placeholder="180"></div>
-<div class="field"><label for="currentPrice">Текущая цена, €</label><input id="currentPrice" type="number" min="0" step="any" placeholder="190"></div>
-<div class="field"><label for="dividend">Годовой дивиденд на акцию, €</label><input id="dividend" type="number" min="0" step="any" placeholder="1.00"></div>
-<div class="field"><label for="sourceTax">Удержание страны источника, %</label><input id="sourceTax" type="number" min="0" max="100" step=".1" value="15"></div>
+<div class="form">
+<div class="field"><label for="company">Компания или тикер</label><input id="company" placeholder="Apple или AAPL" autocomplete="off"></div>
+<div class="field"><label for="invested">Вложено, €</label><input id="invested" type="number" min=".01" step=".01" placeholder="200"></div>
+<div class="field"><label for="buyPrice">Цена акции при покупке, €</label><input id="buyPrice" type="number" min=".0001" step="any" placeholder="Например, 185"></div>
 </div>
-<div class="actions"><button class="btn primary" id="addPosition">Добавить в портфель</button></div>
-<p class="note">Цены и дивиденды пока вводятся вручную. Для акций в USD пересчитай цену и дивиденд в евро по актуальному курсу. Для каждой позиции отдельно укажи удержание страны источника: для американской акции обычно 15% при W-8BEN, для многих европейских акций можно поставить 0% в этой упрощённой модели. Автоматические котировки и валютная конвертация будут отдельным этапом.</p>
+<p class="note">Укажи цену одной акции в евро на момент покупки. Если акция торгуется в долларах, пересчитай цену покупки в EUR по курсу на дату сделки. Количество акций сайт рассчитает сам.</p>
+<div class="actions"><button class="btn primary" id="add" type="button">Добавить покупку</button><span id="status" role="status"></span></div>
 </section>
+<section class="summary">
+<div class="stat"><small>Стоимость портфеля сейчас</small><strong id="portfolioValue">—</strong></div>
+<div class="stat"><small>Всего вложено</small><strong id="portfolioCost">—</strong></div>
+<div class="stat"><small>Результат</small><strong id="portfolioGain">—</strong></div>
+</section>
+<section class="panel"><h2 style="font-size:1.1rem;margin:0 0 .5rem">Мои акции</h2><div id="positions"><p class="muted">Пока нет покупок.</p></div></section>
 <section class="panel">
-<h2>Мои позиции</h2>
-<div id="positions"><div class="empty">Пока нет добавленных активов.</div></div>
+<h2 style="font-size:1.05rem;margin:0 0 .4rem">Дивиденды и налоги Италии</h2>
+<div class="summary">
+<div class="stat"><small>Ожидаемые дивиденды в год, до налогов</small><strong id="divGross">—</strong></div>
+<div class="stat"><small>Оценка итальянского налога (26%)</small><strong id="divTax">—</strong></div>
+<div class="stat"><small>Останется после итальянского налога</small><strong id="divNet">—</strong></div>
+</div>
+<p class="note" style="margin-bottom:0">Дивиденды рассчитаны по выплатам за последние 12 месяцев и не гарантируют будущие выплаты. Налог 26% показан как ориентир для физического лица — налогового резидента Италии. Иностранное удержание у источника, возможные зачёты/возвраты и особенности брокера здесь отдельно не рассчитаны, поэтому фактическая сумма на счёте может отличаться.</p>
 </section>
-<section class="panel">
-<h2>Налоги на дивиденды: ориентировочная оценка для Италии</h2>
-<div class="formgrid">
-<div class="field"><label for="italyTax">Итальянский налог, %</label><input id="italyTax" type="number" min="0" max="100" step=".1" value="26"></div>
-<div class="field"><label for="usTax">Ставка налога страны источника по умолчанию, %</label><input id="usTax" type="number" min="0" max="100" step=".1" value="15"></div>
-<div class="field"><label for="collection">Как поступают дивиденды</label><select id="collection"><option value="italian">Через итальянского посредника</option><option value="foreign">Напрямую через иностранного брокера</option></select></div>
-</div>
-<div class="resultgrid" style="margin-top:.8rem">
-<div class="result"><small>Дивиденды до налогов / год</small><strong id="taxGross">€0,00</strong></div>
-<div class="result"><small>Оценка налогов / год</small><strong id="taxAmount">€0,00</strong></div>
-<div class="result"><small>Останется после налогов / год</small><strong id="taxNet">€0,00</strong></div>
-</div>
-<p class="note" id="taxExplanation">Расчёт использует выбранную упрощённую модель.</p>
-</section>
-<section class="panel">
-<h2>Сценарий накопления</h2>
-<div class="formgrid">
-<div class="field"><label for="monthly">Пополнение каждый месяц, €</label><input id="monthly" type="number" min="0" step="10" value="200"></div>
-<div class="field"><label for="targetYear">Целевой год</label><input id="targetYear" type="number" min="2027" max="2100" value="2046"></div>
-<div class="field"><label for="annualReturn">Условная доходность в год, %</label><select id="annualReturn"><option value="4">Осторожный сценарий · 4%</option><option value="7" selected>Умеренный сценарий · 7%</option><option value="10">Оптимистичный сценарий · 10%</option></select></div>
-<div class="field"><label for="withdrawal">Годовое изъятие из портфеля, %</label><input id="withdrawal" type="number" min="0" max="20" step=".1" value="3.5"></div>
-</div>
-<div class="resultgrid" style="margin-top:.8rem">
-<div class="result"><small>Прогноз капитала</small><strong id="projectedCapital">€0,00</strong></div>
-<div class="result"><small>Всего собственных взносов</small><strong id="projectedContrib">€0,00</strong></div>
-<div class="result"><small>Условный прирост</small><strong id="projectedGrowth">€0,00</strong></div>
-<div class="result"><small>Потенциальное изъятие / месяц</small><strong id="projectedMonthly">€0,00</strong></div>
-<div class="result"><small>Текущие дивиденды после налогов / месяц</small><strong id="projectedDividends">€0,00</strong></div>
-<div class="result"><small>Горизонт</small><strong id="horizon">—</strong></div>
-</div>
-<p class="note">Модель предполагает ежемесячные взносы и постоянную среднюю доходность. Она не прогнозирует цену конкретной акции и не учитывает инфляцию, комиссии, валютные колебания или будущие изменения налогов. Изъятие 3,5% не является дивидендом или гарантированным доходом: продажа активов уменьшает портфель.</p>
-</section>
-<div class="actions"><button class="btn" id="exportData">Экспортировать портфель (JSON)</button><label class="btn" for="importFile">Импортировать портфель</label><input id="importFile" type="file" accept="application/json" hidden><button class="btn danger" id="clearData">Удалить все данные</button></div>
-<footer>Налоговая модель носит исключительно ознакомительный характер и не заменяет расчёт брокера или консультацию commercialista. Для дивидендов США примерная модель учитывает удержание источника и итальянское налогообложение. Через итальянского посредника обычно применяется 26% к сумме после иностранного удержания; при прямом получении через иностранного брокера порядок расчёта может отличаться. Возможны специальные случаи, возвраты и налоговые кредиты. IVAFE или гербовый сбор, в зависимости от хранения активов, здесь не рассчитаны.</footer>
+<div class="actions"><button class="btn" id="refresh" type="button">Обновить котировки</button><button class="btn" id="export" type="button">Экспортировать данные</button><label class="btn" for="importFile">Импортировать</label><input id="importFile" type="file" accept="application/json" hidden></div>
+<p class="note">Котировки и дивиденды загружаются из Yahoo Finance через публичный CORS-прокси. Это неофициальный источник: данные могут задерживаться, а доступ иногда ограничивается. Цены для портфеля приводятся к EUR по текущему валютному курсу, поэтому результат включает изменение курса валют.</p>
+<div class="warning">Данные хранятся в браузере этого устройства и автоматически не синхронизируются между iPhone и iPad. Экспортируй резервную копию, если не хочешь потерять записи.</div>
+<footer>Налоговая справка: <a href="https://infoprecompilata.agenziaentrate.gov.it/portale/documents/d/guest/pf2_istruzioni_2026.pdf" target="_blank" rel="noopener">Agenzia delle Entrate, istruzioni 2026</a>. Для дивидендов США: <a href="https://www.irs.gov/individuals/international-taxpayers/federal-income-tax-withholding-and-reporting-on-other-kinds-of-us-source-income-paid-to-nonresident-aliens" target="_blank" rel="noopener">IRS: withholding for nonresident aliens</a>. Это информационная оценка, не налоговая консультация.</footer>
 <script>
-const $=id=>document.getElementById(id);
-const STORE='myCapitalPortfolio_v1';
-let positions=[];
-const money=n=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(Number.isFinite(n)?n:0);
-const num=id=>Math.max(0,Number($(id).value)||0);
-function save(){try{localStorage.setItem(STORE,JSON.stringify(positions))}catch(e){alert('Не удалось сохранить данные в этом браузере.')} }
-function load(){try{const v=JSON.parse(localStorage.getItem(STORE)||'[]');positions=Array.isArray(v)?v.filter(p=>p&&typeof p.ticker==='string'):[]}catch(e){positions=[]}}
-function totals(){return positions.reduce((a,p)=>{const q=+p.shares||0,b=+p.buyPrice||0,c=+p.currentPrice||0,d=+p.dividend||0;a.value+=q*c;a.cost+=q*b;a.div+=q*d;return a},{value:0,cost:0,div:0})}
-function taxCalc(){const italy=num('italyTax')/100,defaultSource=num('usTax')/100;let gross=0,sourcePaid=0;positions.forEach(p=>{const d=(+p.shares||0)*(+p.dividend||0),rate=(p.sourceTax===undefined?defaultSource:Math.max(0,Math.min(100,+p.sourceTax||0))/100);gross+=d;sourcePaid+=d*rate});let italyPaid,base;if($('collection').value==='italian'){italyPaid=(gross-sourcePaid)*italy;base='Модель итальянского посредника: налог страны источника вычитается, затем итальянский налог считается с остатка (netto frontiera).'}else{italyPaid=gross*italy;base='Упрощённая модель прямого получения через иностранного брокера: итальянский налог рассчитан с валовой суммы; возможные возвраты или налоговые кредиты не учитываются.'}return {gross,tax:sourcePaid+italyPaid,net:gross-sourcePaid-italyPaid,base}}
-function render(){const t=totals(),gain=t.value-t.cost,tax=taxCalc();
-$('totalValue').textContent=money(t.value);$('totalCost').textContent=money(t.cost);$('totalGain').textContent=(gain>=0?'+':'')+money(gain);$('grossDividends').textContent=money(t.div);
-$('taxGross').textContent=money(t.div);$('taxAmount').textContent=money(tax.tax);$('taxNet').textContent=money(tax.net);$('taxExplanation').textContent=tax.base+' Ставки и режим зависят от страны эмитента, брокера, документов и налогового статуса.';
-$('positions').innerHTML=positions.length?'<div class="tablewrap"><table><thead><tr><th>Актив</th><th>Акции</th><th>Себестоимость</th><th>Цена сейчас</th><th>Стоимость</th><th>Результат</th><th></th></tr></thead><tbody>'+positions.map((p,i)=>{const value=p.shares*p.currentPrice,cost=p.shares*p.buyPrice,g=value-cost;return '<tr><td><strong>'+esc(p.ticker)+'</strong><br><span class="muted">'+esc(p.company||'')+'</span></td><td>'+p.shares+'</td><td>'+money(cost)+'</td><td>'+money(p.currentPrice)+'</td><td>'+money(value)+'</td><td>'+(g>=0?'+':'')+money(g)+'</td><td><button class="btn danger" data-remove="'+i+'" aria-label="Удалить '+esc(p.ticker)+'">×</button></td></tr>'}).join('')+'</tbody></table></div>':'<div class="empty">Пока нет добавленных активов.</div>';
-const year=Math.max(new Date().getFullYear()+1,Math.floor(num('targetYear'))),months=Math.max(0,(year-new Date().getFullYear())*12),r=num('annualReturn')/100/12,monthly=num('monthly');
-let capital=t.value;for(let i=0;i<months;i++)capital=capital*(1+r)+monthly;
-const contrib=t.cost+monthly*months,growth=capital-contrib,withdraw=capital*num('withdrawal')/100/12;
-$('projectedCapital').textContent=money(capital);$('projectedContrib').textContent=money(contrib);$('projectedGrowth').textContent=money(growth);$('projectedMonthly').textContent=money(withdraw);$('projectedDividends').textContent=money(tax.net/12);$('horizon').textContent=months+' мес. · до '+year;
-}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-$('addPosition').addEventListener('click',()=>{const ticker=$('ticker').value.trim().toUpperCase(),company=$('company').value.trim(),shares=num('shares'),buyPrice=num('buyPrice'),currentPrice=num('currentPrice'),dividend=num('dividend');if(!ticker||!shares||!buyPrice||!currentPrice){alert('Укажи тикер, количество акций, цену покупки и текущую цену.');return}positions.push({ticker,company,shares,buyPrice,currentPrice,dividend,sourceTax:num('sourceTax')});save();render();['ticker','company','shares','buyPrice','currentPrice','dividend'].forEach(id=>$(id).value='')});
+const $=id=>document.getElementById(id),STORE='myCapitalPortfolio_v2',PROXY='https://proxy.cors.dev/';
+let positions=[],busy=false;
+const fmt=(n,c='EUR')=>Number.isFinite(n)?new Intl.NumberFormat('it-IT',{style:'currency',currency:c,maximumFractionDigits:2}).format(n):'—';
+const safe=n=>Number.isFinite(Number(n))?Number(n):0;
+function save(){try{localStorage.setItem(STORE,JSON.stringify(positions))}catch{}}
+function load(){try{let raw=JSON.parse(localStorage.getItem(STORE)||'null');if(!raw){const old=JSON.parse(localStorage.getItem('myCapitalPortfolio_v1')||'[]');raw=Array.isArray(old)?old.map(p=>({symbol:p.ticker,name:p.company||p.ticker,invested:safe(p.shares)*safe(p.buyPrice),buyPriceEUR:safe(p.buyPrice),shares:safe(p.shares),currency:'EUR',priceEUR:safe(p.currentPrice),dividendEUR:safe(p.dividend),lastUpdated:0})):[]}positions=Array.isArray(raw)?raw:[]}catch{positions=[]}}
+async function json(url){const res=await fetch(PROXY+url,{cache:'no-store'});if(!res.ok)throw Error('HTTP '+res.status);return res.json()}
+async function resolveCompany(query){const u='https://query1.finance.yahoo.com/v1/finance/search?q='+encodeURIComponent(query)+'&quotesCount=8&newsCount=0&enableFuzzyQuery=true';const data=await json(u);const hits=(data.quotes||[]).filter(q=>q.quoteType==='EQUITY'&&q.symbol);if(!hits.length)throw Error('Компания не найдена. Попробуй ввести биржевой тикер, например AAPL или ASML.AS.');const exact=hits.find(q=>q.symbol.toUpperCase()===query.toUpperCase());return exact||hits[0]}
+async function fxRate(currency){if(currency==='EUR')return 1;const pair='EUR'+currency+'=X';const data=await json('https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(pair)+'?range=5d&interval=1d');const meta=data.chart?.result?.[0]?.meta;if(!meta?.regularMarketPrice)throw Error('Не удалось получить курс EUR/'+currency);return Number(meta.regularMarketPrice)}
+async function getQuote(symbol){const url='https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(symbol)+'?range=1y&interval=1d&events=div%2Csplits';const data=await json(url),result=data.chart?.result?.[0];if(!result)throw Error(data.chart?.error?.description||'Нет данных по тикеру '+symbol);const meta=result.meta||{},currency=meta.currency||'USD',native=Number(meta.regularMarketPrice||result.indicators?.quote?.[0]?.close?.filter(Number.isFinite).slice(-1)[0]);if(!Number.isFinite(native)||native<=0)throw Error('Нет текущей котировки для '+symbol);const rate=await fxRate(currency),priceEUR=native/rate;const events=result.events?.dividends||{};const dividendNative=Object.values(events).reduce((s,e)=>s+safe(e.amount),0);return {name:meta.longName||meta.shortName||symbol,currency,price:native,priceEUR,fxRate:rate,dividendNative,dividendEUR:dividendNative/rate,exchange:meta.fullExchangeName||meta.exchangeName||'',updatedAt:Date.now()}}
+function sums(){return positions.reduce((a,p)=>{const shares=safe(p.shares),value=shares*safe(p.priceEUR),cost=safe(p.invested),div=shares*safe(p.dividendEUR);a.value+=value;a.cost+=cost;a.div+=div;return a},{value:0,cost:0,div:0})}
+function render(){const t=sums(),gain=t.value-t.cost,tax=t.div*.26;$('portfolioValue').textContent=fmt(t.value);$('portfolioCost').textContent=fmt(t.cost);$('portfolioGain').textContent=(gain>0?'+':'')+fmt(gain);$('portfolioGain').className=gain>=0?'positive':'negative';$('divGross').textContent=fmt(t.div);$('divTax').textContent=fmt(tax);$('divNet').textContent=fmt(t.div-tax);
+$('positions').innerHTML=positions.length?positions.map((p,i)=>{const value=safe(p.shares)*safe(p.priceEUR),gain=value-safe(p.invested),pct=safe(p.invested)?gain/safe(p.invested)*100:0,div=safe(p.shares)*safe(p.dividendEUR);return '<article class="position"><div class="poshead"><div><div class="posname">'+esc(p.name)+' <span class="posmeta">('+esc(p.symbol)+')</span></div><div class="posmeta">Вложено '+fmt(safe(p.invested))+' · '+safe(p.shares).toFixed(5)+' акций</div></div><button class="remove" data-remove="'+i+'" aria-label="Удалить позицию">×</button></div><div class="posstats"><div><small>Цена сейчас</small><strong>'+fmt(safe(p.priceEUR))+'</strong></div><div><small>Стоимость позиции</small><strong>'+fmt(value)+'</strong></div><div><small>Результат</small><strong class="'+(gain>=0?'positive':'negative')+'">'+(gain>0?'+':'')+fmt(gain)+' ('+pct.toFixed(2)+'%)</strong></div><div><small>Дивиденды за 12 мес., до налогов</small><strong>'+fmt(div)+'</strong></div><div><small>Котировка</small><strong>'+fmt(safe(p.nativePrice),p.currency||'EUR')+'</strong></div><div><small>Обновлено</small><strong>'+ (p.lastUpdated?new Date(p.lastUpdated).toLocaleString('ru-RU'):'Ожидает обновления')+'</strong></div></div></article>'}).join(''):'<p class="muted">Пока нет покупок.</p>'}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function refreshAll(){if(busy)return;busy=true;$('refresh').disabled=true;$('status').textContent='Обновляю цены и дивиденды…';let ok=0,errors=[];for(const p of positions){try{const q=await getQuote(p.symbol);Object.assign(p,{name:q.name||p.name,currency:q.currency,nativePrice:q.price,priceEUR:q.priceEUR,dividendEUR:q.dividendEUR,dividendNative:q.dividendNative,exchange:q.exchange,lastUpdated:q.updatedAt});ok++}catch(e){errors.push(p.symbol+': '+e.message)}}save();render();$('status').textContent=errors.length?'Обновлено '+ok+' из '+positions.length+'. '+errors.join('; '):(positions.length?'Обновлено '+ok+' позиций.':'Добавь первую покупку.');busy=false;$('refresh').disabled=false}
+$('add').addEventListener('click',async()=>{if(busy)return;const query=$('company').value.trim(),invested=Number($('invested').value),buyPriceEUR=Number($('buyPrice').value);if(!query||!(invested>0)||!(buyPriceEUR>0)){ $('status').textContent='Заполни компанию, сумму вложения и цену покупки в евро.';return}busy=true;$('add').disabled=true;$('status').textContent='Ищу компанию и загружаю котировку…';try{const hit=await resolveCompany(query),symbol=hit.symbol;if(positions.some(p=>p.symbol===symbol))throw Error('Эта компания уже есть в портфеле. Для второй покупки той же акции пока используй увеличение суммы существующей позиции вручную.');const q=await getQuote(symbol),shares=invested/buyPriceEUR;positions.push({symbol,name:hit.longname||hit.shortname||q.name,invested,buyPriceEUR,shares,currency:q.currency,nativePrice:q.price,priceEUR:q.priceEUR,dividendNative:q.dividendNative,dividendEUR:q.dividendEUR,lastUpdated:q.updatedAt});save();render();$('company').value='';$('invested').value='';$('buyPrice').value='';$('status').textContent='Добавлено: '+(hit.longname||hit.shortname||symbol)+'. Котировка получена.'}catch(e){$('status').textContent=e.message||'Не удалось добавить компанию.'}busy=false;$('add').disabled=false});
 $('positions').addEventListener('click',e=>{const b=e.target.closest('[data-remove]');if(!b)return;positions.splice(Number(b.dataset.remove),1);save();render()});
-['usTax','italyTax','collection','monthly','targetYear','annualReturn','withdrawal'].forEach(id=>$(id).addEventListener('input',render));
-$('exportData').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({version:1,positions},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='my-capital-portfolio.json';a.click();URL.revokeObjectURL(url)});
-$('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text()),list=Array.isArray(data)?data:data.positions;if(!Array.isArray(list))throw Error();positions=list.filter(p=>p&&typeof p.ticker==='string'&&Number(p.shares)>=0);save();render()}catch(err){alert('Файл не распознан.')}e.target.value=''});
-$('clearData').addEventListener('click',()=>{if(confirm('Удалить все позиции из этого браузера?')){positions=[];save();render()}});
-$('today').textContent=new Intl.DateTimeFormat('ru-RU',{dateStyle:'medium'}).format(new Date());
-load();render();
-</script>
-</body></html>
+$('refresh').addEventListener('click',refreshAll);
+$('export').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(positions,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='my-capital.json';a.click();URL.revokeObjectURL(url)});
+$('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d))throw Error();positions=d.filter(p=>p&&p.symbol&&Number(p.invested)>0);save();render();refreshAll()}catch{$('status').textContent='Файл не распознан.'}e.target.value=''});
+load();render();if(positions.length)refreshAll();
+setInterval(()=>{if(positions.length)refreshAll()},60000);
+</script></body></html>
