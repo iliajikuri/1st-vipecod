@@ -16,7 +16,8 @@ h1{font-size:clamp(1.7rem,5vw,2.3rem);margin:1.1rem 0 .2rem}.muted,.note{color:v
 </style></head>
 <body>
 <header><a href="./index.html" aria-label="На главную"><span class="mark">N</span></a><strong>Мой капитал</strong></header>
-<nav><a href="./crypto.html">Криптовалюты</a><a href="./company-news.html">Акции</a><a class="active" href="./portfolio.html">Мой капитал</a></nav>
+<nav><a href="./crypto.html">Криптовалюты</a><a href="./company-news.html">Акции</a><a class="active" href="./portfolio.html">Мой капитал</a><a href="./auth.html">Аккаунт</a></nav>
+<section class="panel" id="accountPanel"><strong id="accountTitle">Аккаунт не подключён</strong><p class="note" id="accountStatus">Войди, чтобы хранить портфель в облаке и синхронизировать его между устройствами.</p><div class="actions"><a class="btn primary" id="accountLink" href="./auth.html">Войти / создать аккаунт</a><button class="btn" id="signOut" type="button" hidden>Выйти</button></div></section>
 <h1>Мой капитал</h1><p class="muted">Добавь покупку. Текущие котировки и дивиденды обновляются автоматически.</p>
 <section class="panel">
 <div class="form">
@@ -47,14 +48,15 @@ h1{font-size:clamp(1.7rem,5vw,2.3rem);margin:1.1rem 0 .2rem}.muted,.note{color:v
 </section>
 <div class="actions"><button class="btn" id="refresh" type="button">Обновить котировки</button><button class="btn" id="export" type="button">Экспортировать данные</button><label class="btn" for="importFile">Импортировать</label><input id="importFile" type="file" accept="application/json" hidden></div>
 <p class="note">Котировки и дивиденды акций и ETF загружаются из Yahoo Finance через публичный CORS-прокси. Для ETF выплаты могут отображаться не полностью; накопительные ETF обычно не распределяют дивиденды, а Yahoo Finance не всегда позволяет надёжно определить тип фонда. Цены приводятся к EUR по валютному курсу, поэтому результат включает изменение курса валют.</p>
-<div class="warning">Данные хранятся в браузере этого устройства и автоматически не синхронизируются между iPhone и iPad. Экспортируй резервную копию, если не хочешь потерять записи.</div>
+<div class="warning" id="storageWarning">Без входа данные хранятся только в этом браузере. После входа портфель синхронизируется через Supabase. При первом входе локальные покупки будут перенесены в облако, если облачный портфель ещё пуст.</div>
 <footer>Налоговая справка: <a href="https://infoprecompilata.agenziaentrate.gov.it/portale/documents/d/guest/pf2_istruzioni_2026.pdf" target="_blank" rel="noopener">Agenzia delle Entrate, istruzioni 2026</a>. Для дивидендов США: <a href="https://www.irs.gov/individuals/international-taxpayers/federal-income-tax-withholding-and-reporting-on-other-kinds-of-us-source-income-paid-to-nonresident-aliens" target="_blank" rel="noopener">IRS: withholding for nonresident aliens</a>. Это информационная оценка, не налоговая консультация.</footer>
-<script>
+<script type="module">
+import { supabase } from "./js/supabase.js";
 const $=id=>document.getElementById(id),STORE='myCapitalPortfolio_v2',PROXY='https://proxy.cors.dev/';
-let positions=[],busy=false,selectedInstrument=null;
+let positions=[],busy=false,selectedInstrument=null,currentUser=null;
 const fmt=(n,c='EUR')=>Number.isFinite(n)?new Intl.NumberFormat('it-IT',{style:'currency',currency:c,maximumFractionDigits:2}).format(n):'—';
 const safe=n=>Number.isFinite(Number(n))?Number(n):0;
-function save(){try{localStorage.setItem(STORE,JSON.stringify(positions))}catch{}}
+async function save(){try{localStorage.setItem(STORE,JSON.stringify(positions))}catch{}if(currentUser){const {error}=await supabase.from('user_portfolios').upsert({user_id:currentUser.id,positions,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error){$('status').textContent='Ошибка сохранения в облако: '+error.message;}}}
 function load(){try{let raw=JSON.parse(localStorage.getItem(STORE)||'null');if(!raw){const old=JSON.parse(localStorage.getItem('myCapitalPortfolio_v1')||'[]');raw=Array.isArray(old)?old.map(p=>({symbol:p.ticker,name:p.company||p.ticker,invested:safe(p.shares)*safe(p.buyPrice),buyPriceEUR:safe(p.buyPrice),shares:safe(p.shares),currency:'EUR',priceEUR:safe(p.currentPrice),dividendEUR:safe(p.dividend),lastUpdated:0})):[]}positions=Array.isArray(raw)?raw:[]}catch{positions=[]}}
 async function json(url){const res=await fetch(PROXY+url,{cache:'no-store'});if(!res.ok)throw Error('HTTP '+res.status);return res.json()}
 async function resolveCompany(query){const u='https://query1.finance.yahoo.com/v1/finance/search?q='+encodeURIComponent(query)+'&quotesCount=8&newsCount=0&enableFuzzyQuery=true';const data=await json(u);const hits=(data.quotes||[]).filter(q=>(q.quoteType==='EQUITY'||q.quoteType==='ETF')&&q.symbol);if(!hits.length)throw Error('Акция или ETF не найдены. Попробуй точный биржевой тикер, например AAPL, ASML.AS или VUAA.MI.');const exact=hits.find(q=>q.symbol.toUpperCase()===query.toUpperCase());return exact||hits[0]}
@@ -73,6 +75,28 @@ $('positions').addEventListener('click',e=>{const b=e.target.closest('[data-remo
 $('refresh').addEventListener('click',refreshAll);
 $('export').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(positions,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='my-capital.json';a.click();URL.revokeObjectURL(url)});
 $('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d))throw Error();positions=d.filter(p=>p&&p.symbol&&Number(p.invested)>0);save();render();refreshAll()}catch{$('status').textContent='Файл не распознан.'}e.target.value=''});
-load();render();if(positions.length)refreshAll();
+async function initPortfolio(){
+  load();
+  const {data:{session}}=await supabase.auth.getSession();
+  currentUser=session?.user||null;
+  if(currentUser){
+    $('accountTitle').textContent='Вход выполнен: '+(currentUser.email||'');
+    $('accountStatus').textContent='Загружаю портфель из облака…';
+    $('accountLink').hidden=true;$('signOut').hidden=false;
+    const {data,error}=await supabase.from('user_portfolios').select('positions').eq('user_id',currentUser.id).maybeSingle();
+    if(error){$('accountStatus').textContent='Не удалось загрузить облачный портфель: '+error.message;}
+    else if(data){positions=Array.isArray(data.positions)?data.positions:[];try{localStorage.setItem(STORE,JSON.stringify(positions))}catch{}$('accountStatus').textContent='Портфель синхронизирован с облаком.';}
+    else {const localCopy=[...positions];const {error:insertError}=await supabase.from('user_portfolios').insert({user_id:currentUser.id,positions:localCopy});if(insertError){$('accountStatus').textContent='Не удалось перенести локальные покупки: '+insertError.message;}else{$('accountStatus').textContent=localCopy.length?'Старые покупки перенесены в облако.':'Облачный портфель создан.';}}
+    $('storageWarning').textContent='Облачное хранение включено. Изменения портфеля сохраняются в аккаунте и доступны на других устройствах.';
+  }else{
+    $('accountTitle').textContent='Аккаунт не подключён';
+    $('accountStatus').textContent='Войди, чтобы хранить портфель в облаке и синхронизировать его между устройствами.';
+  }
+  render();
+  if(positions.length)refreshAll();
+}
+$('signOut').addEventListener('click',async()=>{await supabase.auth.signOut();window.location.href='./auth.html';});
+await initPortfolio();
+supabase.auth.onAuthStateChange((_event,session)=>{if((session?.user?.id||null)!==(currentUser?.id||null))window.location.reload();});
 setInterval(()=>{if(positions.length)refreshAll()},60000);
 </script></body></html>
