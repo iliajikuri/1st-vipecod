@@ -88,7 +88,7 @@ function aggregate(items){
 }
 function renderRankings(rows){
   const render=(target,key,cls)=>{
-    const sorted=rows.filter(r=>r.total>0).sort((a,b)=>b[key]-a[key]||b.total-a.total).slice(0,5);
+    const sorted=rows.filter(r=>r.total>0&&r[key]>0).sort((a,b)=>b[key]-a[key]||b.total-a.total).slice(0,5);
     target.innerHTML=sorted.length?sorted.map(r=>{
       const c=r.company, ticker=region==="US"?c[0]:c.ticker, name=region==="US"?c[1]:c.name;
       const pct=Math.round(r[key==="positive"?"posShare":"negShare"]*100);
