@@ -109,6 +109,7 @@ function renderOverview(rows,items){
   else els.overview.textContent="Новостной фон смешанный или нейтральный: позитивные и негативные заголовки сбалансированы.";
   els.stats.innerHTML=[["Позитивные",counts.positive,"positive"],["Негативные",counts.negative,"negative"],["Нейтральные",counts.neutral,"neutral"],["Всего",total,"neutral"]].map(([l,n,c])=>'<span class="pill '+c+'">'+l+": "+n+"</span>").join("");
   els.method.textContent=region==="US"?"США: встроенная оценка тональности Quotelinks. Рейтинг строится по доле позитивных/негативных заголовков среди публикаций за 24 часа.": "Европа: тональность оценивается простым словарём по англоязычным заголовкам и описаниям. Метод приблизительный и может ошибаться.";
+  const euSourceLink=document.getElementById("eu-source-link");if(euSourceLink)euSourceLink.hidden=region!=="EU";
 }
 function renderCompanyList(){
   const companies=getCompanies();
