@@ -161,16 +161,110 @@ async function translateNewsItems(items){
   }
   return result;
 }
+function yahooSymbol(ticker){
+  return region==="US"?String(ticker).replace(/\\./g,"-"):String(ticker);
+}
+async function loadPriceHistory(ticker){
+  const symbol=yahooSymbol(ticker);
+  const key="stock-price-history-v1:"+symbol;
+  try{
+    const cached=JSON.parse(sessionStorage.getItem(key)||"null");
+    if(cached&&Date.now()-cached.time<CACHE_MS&&Array.isArray(cached.bars))return cached;
+  }catch{}
+  try{
+    const target="https://query1.finance.yahoo.com/v8/finance/chart/"+encodeURIComponent(symbol)+"?range=1mo&interval=5m&includePrePost=false&events=div%2Csplits";
+    const response=await fetch(CORS_PROXY+target,{cache:"no-store"});
+    if(!response.ok)throw new Error("Price history HTTP "+response.status);
+    const payload=await response.json();
+    const result=payload.chart?.result?.[0];
+    const timestamps=result?.timestamp||[];
+    const closes=result?.indicators?.quote?.[0]?.close||[];
+    const bars=timestamps.map((time,i)=>({time,close:closes[i]})).filter(x=>Number.isFinite(x.time)&&Number.isFinite(x.close)&&x.close>0).sort((a,b)=>a.time-b.time);
+    if(bars.length<20)throw new Error("Insufficient price history");
+    const history={time:Date.now(),bars,timeZone:result.meta?.exchangeTimezoneName||"UTC",regularEnd:result.meta?.currentTradingPeriod?.regular?.end||0};
+    try{sessionStorage.setItem(key,JSON.stringify(history));}catch{}
+    return history;
+  }catch{
+    return null;
+  }
+}
+function exchangeDate(unixSeconds,timeZone){
+  try{
+    const parts=new Intl.DateTimeFormat("en-CA",{timeZone,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date(unixSeconds*1000));
+    const values=Object.fromEntries(parts.map(p=>[p.type,p.value]));
+    return values.year+"-"+values.month+"-"+values.day;
+  }catch{return new Date(unixSeconds*1000).toISOString().slice(0,10);}
+}
+function completedSession(group,groupIndex,lastGroupIndex,history){
+  if(groupIndex<lastGroupIndex)return true;
+  return !!history.regularEnd&&Date.now()/1000>history.regularEnd;
+}
+function priceChange(base,target){
+  if(!Number.isFinite(base)||!Number.isFinite(target)||base<=0||target<=0)return null;
+  const pct=(target/base-1)*100;
+  return (pct>0?"+":"")+pct.toFixed(2)+"%";
+}
+function getPriceReaction(item,history){
+  if(!history||!Array.isArray(history.bars))return null;
+  if(region==="US"&&item.time_exact!==true)return null;
+  const published=dateValue(item);
+  if(!published)return null;
+  const bars=history.bars;
+  const publishedMs=published;
+  let base=null;
+  for(const bar of bars){
+    if(bar.time*1000+5*60*1000<=publishedMs)base=bar;
+    else break;
+  }
+  if(!base||publishedMs-base.time*1000>4*24*60*60*1000)return null;
+  const future=bars.filter(bar=>bar.time*1000>=publishedMs);
+  if(!future.length)return null;
+  const groups=[];
+  for(const bar of future){
+    const day=exchangeDate(bar.time,history.timeZone);
+    let group=groups[groups.length-1];
+    if(!group||group.day!==day){group={day,bars:[]};groups.push(group);}
+    group.bars.push(bar);
+  }
+  if(!groups.length)return null;
+  const lastGroupIndex=groups.length-1;
+  const result=[];
+  const oneHourIndex=bars.indexOf(future[0])+11;
+  if(oneHourIndex>=0&&oneHourIndex<bars.length){
+    const target=bars[oneHourIndex];
+    if(target.time>base.time&&Date.now()/1000>=target.time+5*60){
+      const value=priceChange(base.close,target.close);
+      if(value)result.push(["Через 1 час торгов",value]);
+    }
+  }
+  const firstSession=groups[0];
+  const firstComplete=completedSession(firstSession,0,lastGroupIndex,history);
+  if(firstComplete){
+    const close=firstSession.bars[firstSession.bars.length-1];
+    const value=priceChange(base.close,close.close);
+    if(value)result.push(["К закрытию первой сессии",value]);
+  }
+  if(groups.length>=5&&completedSession(groups[4],4,lastGroupIndex,history)){
+    const close=groups[4].bars[groups[4].bars.length-1];
+    const value=priceChange(base.close,close.close);
+    if(value)result.push(["К закрытию 5-й сессии",value]);
+  }
+  return result.length?result:null;
+}
 async function renderNews(items){
   if(!items.length){els.news.innerHTML='<div class="empty">Для выбранной компании пока нет публикаций в доступной выборке.</div>';return;}
   els.news.innerHTML='<div class="empty">Перевожу заголовки и описания новостей на русский…</div>';
   const ordered=[...items].sort((a,b)=>dateValue(b)-dateValue(a)).slice(0,10);
-  const translated=await translateNewsItems(ordered);
+  const company=currentCompany();
+  const ticker=company?(region==="US"?company[0]:company.ticker):"";
+  const [history,translated]=await Promise.all([ticker?loadPriceHistory(ticker):Promise.resolve(null),translateNewsItems(ordered)]);
   els.news.innerHTML=translated.map(item=>{
     const label=sentiment(item),tone=label==="positive"?"positive":label==="negative"?"negative":"neutral";
     const pub=item.publisher?.name||item.source||"Источник";
     const url=/^https:\/\//i.test(item.url||"")?item.url:"";
-    return '<article><div class="meta"><span>'+escapeHtml(dateText(item.published||item.pubDate))+'</span><span>·</span><span>'+escapeHtml(pub)+'</span><span>·</span><span class="'+tone+'">'+(label==="positive"?"Позитивный заголовок":label==="negative"?"Негативный заголовок":"Нейтральный заголовок")+'</span></div><h3>'+escapeHtml(item.title||"Без заголовка")+'</h3>'+(item.summary?'<p>'+escapeHtml(item.summary)+'</p>':'<p>Краткое описание отсутствует.</p>')+(url?'<a class="article-link" href="'+escapeHtml(url)+'" target="_blank" rel="noopener noreferrer">Открыть оригинал ↗</a>':"")+'</article>';
+    const reaction=getPriceReaction(item,history);
+    const reactionHtml=reaction?'<div class="reaction"><strong>Реакция акций после публикации</strong>'+reaction.map(([label,value])=>'<span>'+escapeHtml(label)+': <b>'+escapeHtml(value)+'</b></span>').join("")+'<small>Изменение цены относительно последней завершённой свечи до публикации. Это совпадение по времени, а не доказательство влияния новости.</small></div>':"";
+    return '<article><div class="meta"><span>'+escapeHtml(dateText(item.published||item.pubDate))+'</span><span>·</span><span>'+escapeHtml(pub)+'</span><span>·</span><span class="'+tone+'">'+(label==="positive"?"Позитивный заголовок":label==="negative"?"Негативный заголовок":"Нейтральный заголовок")+'</span></div><h3>'+escapeHtml(item.title||"Без заголовка")+'</h3>'+(item.summary?'<p>'+escapeHtml(item.summary)+'</p>':'<p>Краткое описание отсутствует.</p>')+reactionHtml+(url?'<a class="article-link" href="'+escapeHtml(url)+'" target="_blank" rel="noopener noreferrer">Открыть оригинал ↗</a>':"")+'</article>';
   }).join("");
 }
 async function cachedFetch(key,url){
@@ -200,7 +294,8 @@ async function loadEuropeGroup(group,index){
         const title=xmlText(node.querySelector("title")?.textContent);
         const description=xmlText(node.querySelector("description")?.textContent);
         const source=node.querySelector("source")?.textContent||"Google News";
-        return {title,summary:description,published:node.querySelector("pubDate")?.textContent||"",url:node.querySelector("link")?.textContent?.trim()||"",source};
+        const published=node.querySelector("pubDate")?.textContent||"";
+        return {title,summary:description,published,time_exact:!!Date.parse(published),url:node.querySelector("link")?.textContent?.trim()||"",source};
       }).filter(x=>x.title).map(x=>({...x,group:index}));
     }catch(e){last=e;}
   }
