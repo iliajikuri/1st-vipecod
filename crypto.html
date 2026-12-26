@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>Криптовалюты · Терминал</title>
+  <link rel="stylesheet" href="./css/styles.css?v=20261226-5">
+</head>
+<body>
+  <h1>Криптовалюты · Терминал</h1>\n  <p><a href="./company-news.html">Новости компаний · Apple (AAPL)</a></p>
+
+  <label for="sym">Криптовалюта (выбор откроет страницу выбранной валюты)</label>
+  <select id="sym">
+    <option value="BTCUSDT">Bitcoin (BTC)</option>
+    <option value="ETHUSDT">Ethereum (ETH)</option>
+    <option value="SOLUSDT">Solana (SOL)</option>
+    <option value="XRPUSDT">XRP</option>
+    <option value="BNBUSDT">BNB</option>
+    <option value="DOGEUSDT">Dogecoin (DOGE)</option>
+    <option value="ADAUSDT">Cardano (ADA)</option>
+    <option value="LINKUSDT">Chainlink (LINK)</option>
+    <option value="AVAXUSDT">Avalanche (AVAX)</option>
+    <option value="LTCUSDT">Litecoin (LTC)</option>
+  </select>
+
+  <label for="tf">Таймфрейм</label>
+  <select id="tf">
+    <option value="15s">15 секунд</option>
+    <option value="30s">30 секунд</option>
+    <option value="1m" selected>1 минута</option>
+    <option value="5m">5 минут</option>
+    <option value="15m">15 минут</option>
+    <option value="1h">1 час</option>
+  </select>
+
+  <section class="price-panel" aria-label="Рыночные цены">
+    <div class="price-main">
+      <span class="price-label">Последняя сделка Binance</span>
+      <div id="price" role="status" aria-live="polite">Загружаю…</div>
+      <span class="price-hint">Цена последней исполненной сделки</span>
+    </div>
+    <div class="price-chart">
+      <span class="price-label">Цена на графике</span>
+      <div id="chart-price" role="status" aria-live="polite">Ожидание данных…</div>
+      <span class="price-hint">Последняя цена текущей свечи</span>
+    </div>
+  </section>
+  <div id="connection" aria-live="polite">Подключение…</div>
+  <canvas id="cv" aria-label="График японских свечей"></canvas>
+
+  <h2>Сила последней закрытой свечи</h2>
+  <div id="str"></div>
+
+  <h2>Что было после похожих ситуаций</h2>
+  <div id="sim"></div>
+
+  <p>
+    <small>
+      Прошлое не предсказывает будущее. Комиссии не учтены. Это учебный инструмент,
+      а не совет покупать или продавать. Котировки: открытые данные Binance.
+    </small>
+  </p>
+
+  <script type="module" src="./js/main.js?v=20261226-5"></script>
+</body>
+</html>
