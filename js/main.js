@@ -1,6 +1,6 @@
-import { getCandles } from "./binance.js?v=20261226-2";
-import { drawCandles } from "./chart.js?v=20261226-2";
-import { renderAnalysis } from "./analysis.js?v=20261226-2";
+import { getCandles, getLatestTrade } from "./binance.js?v=20261226-3";
+import { drawCandles } from "./chart.js?v=20261226-3";
+import { renderAnalysis } from "./analysis.js?v=20261226-3";
 
 const elements = {
   symbol: document.getElementById("sym"),
@@ -32,6 +32,7 @@ document.querySelector("h1").textContent = activeSymbolName + " · Анализ 
 
 let candles = [];
 let livePrice = 0;
+let lastTradeTime = 0;
 let lastAnalysisUpdate = 0;
 let requestId = 0;
 let socket = null;
@@ -179,7 +180,11 @@ function connectStream(symbol, timeframe) {
       if (!payload) return;
 
       if (payload.e === "trade" || payload.e === "aggTrade") {
-        showLivePrice(payload.p);
+        const tradeTime = Number(payload.T || payload.E || 0);
+        if (tradeTime >= lastTradeTime) {
+          lastTradeTime = tradeTime;
+          showLivePrice(payload.p);
+        }
         updateTradeCandle(payload);
         const analysisNow = Date.now();
         if (analysisNow - lastAnalysisUpdate >= 1000) {
@@ -211,7 +216,7 @@ function connectStream(symbol, timeframe) {
 
         if (candles.length > 5000) candles = candles.slice(-5000);
         updateChartPrice(candle.close);
-        if (!livePrice) livePrice = candle.close;
+        if (!livePrice) showLivePrice(candle.close);
         render();
       }
     } catch (error) {
@@ -261,6 +266,7 @@ async function loadCandles() {
 
   closeStream();
   livePrice = 0;
+  lastTradeTime = 0;
   lastAnalysisUpdate = 0;
   elements.price.textContent = "Ожидание сделки…";
   elements.chartPrice.textContent = "Загружаю…";
@@ -269,7 +275,14 @@ async function loadCandles() {
   elements.similarity.textContent = "";
 
   try {
-    let history = await getCandles(symbol, timeframe);
+    const [initialHistory, latestTrade] = await Promise.all([
+      getCandles(symbol, timeframe),
+      getLatestTrade(symbol).catch((error) => {
+        console.warn("Не удалось получить последнюю сделку через REST Binance:", error);
+        return null;
+      })
+    ]);
+    let history = initialHistory;
 
     for (let page = 0; page < 4 && history.length > 0; page += 1) {
       const older = await getCandles(symbol, timeframe, history[0].time - 1);
@@ -280,6 +293,10 @@ async function loadCandles() {
     if (currentRequest !== requestId) return;
 
     candles = history;
+    if (latestTrade && Number.isFinite(latestTrade.price)) {
+      lastTradeTime = latestTrade.time || 0;
+      showLivePrice(latestTrade.price);
+    }
     const latest = candles[candles.length - 1];
     if (latest) updateChartPrice(latest.close);
     render();
