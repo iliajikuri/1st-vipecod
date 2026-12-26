@@ -13,7 +13,7 @@ nav{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0}nav a,.btn{border:1px so
 h1{font-size:clamp(1.7rem,5vw,2.2rem);margin:1.3rem 0 .3rem}.muted,.note{color:var(--muted)}.note{font-size:.82rem}.panel{border:1px solid var(--line);border-radius:1rem;padding:1rem;margin:1rem 0;background:var(--surface)}
 .field{display:flex;flex-direction:column;gap:.3rem;margin:.8rem 0}.field label{font-size:.82rem;color:var(--muted)}input{width:100%;border:1px solid var(--line);border-radius:.65rem;padding:.75rem;background:transparent;color:inherit;font:inherit}
 .actions{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-top:1rem}.btn.primary{background:#25364c;color:white;border-color:#25364c}.btn:disabled{opacity:.55}
-#status{font-size:.85rem;min-height:1.4rem;color:var(--muted)}.tabs{display:flex;gap:.5rem;flex-wrap:wrap}.tabs button.active{border-color:var(--accent)}
+#confirmField[hidden]{display:none!important}#status{font-size:.85rem;min-height:1.4rem;color:var(--muted)}.tabs{display:flex;gap:.5rem;flex-wrap:wrap}.tabs button.active{border-color:var(--accent)}
 footer{font-size:.75rem;color:var(--muted);margin:2rem 0}
 </style>
 </head>
@@ -35,5 +35,5 @@ footer{font-size:.75rem;color:var(--muted);margin:2rem 0}
 <section class="panel" id="signedPanel" hidden><strong id="signedEmail"></strong><p class="note">Ты уже вошёл в аккаунт.</p><div class="actions"><a class="btn primary" href="./portfolio.html">Открыть мой капитал</a><button class="btn" id="logoutButton" type="button">Выйти</button></div></section>
 <p class="note">Используй действующий адрес почты. Если подтверждение email включено в настройках Supabase, после регистрации потребуется перейти по ссылке из письма.</p>
 <footer>Пароли обрабатываются Supabase Auth. Сайт не хранит и не получает пароль в открытом виде.</footer>
-<script type="module" src="./js/auth.js"></script>
+<script type="module" src="./js/auth.js?v=2"></script>
 </body></html>
