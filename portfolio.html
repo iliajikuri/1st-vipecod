@@ -83,10 +83,12 @@ async function initPortfolio(){
     $('accountTitle').textContent='Вход выполнен: '+(currentUser.email||'');
     $('accountStatus').textContent='Загружаю портфель из облака…';
     $('accountLink').hidden=true;$('signOut').hidden=false;
+    const localOwner=localStorage.getItem('myCapitalPortfolio_owner_v1');
+    const mayMigrateLocal=!localOwner||localOwner===currentUser.id;
     const {data,error}=await supabase.from('user_portfolios').select('positions').eq('user_id',currentUser.id).maybeSingle();
     if(error){$('accountStatus').textContent='Не удалось загрузить облачный портфель: '+error.message;}
-    else if(data){positions=Array.isArray(data.positions)?data.positions:[];try{localStorage.setItem(STORE,JSON.stringify(positions))}catch{}$('accountStatus').textContent='Портфель синхронизирован с облаком.';}
-    else {const localCopy=[...positions];const {error:insertError}=await supabase.from('user_portfolios').insert({user_id:currentUser.id,positions:localCopy});if(insertError){$('accountStatus').textContent='Не удалось перенести локальные покупки: '+insertError.message;}else{$('accountStatus').textContent=localCopy.length?'Старые покупки перенесены в облако.':'Облачный портфель создан.';}}
+    else if(data){positions=Array.isArray(data.positions)?data.positions:[];try{localStorage.setItem(STORE,JSON.stringify(positions));localStorage.setItem('myCapitalPortfolio_owner_v1',currentUser.id)}catch{}$('accountStatus').textContent='Портфель синхронизирован с облаком.';}
+    else {const localCopy=mayMigrateLocal?[...positions]:[];positions=localCopy;const {error:insertError}=await supabase.from('user_portfolios').insert({user_id:currentUser.id,positions:localCopy});if(insertError){$('accountStatus').textContent='Не удалось перенести локальные покупки: '+insertError.message;}else{try{localStorage.setItem(STORE,JSON.stringify(positions));localStorage.setItem('myCapitalPortfolio_owner_v1',currentUser.id)}catch{}$('accountStatus').textContent=localCopy.length?'Старые покупки перенесены в облако.':'Облачный портфель создан.';}}
     $('storageWarning').textContent='Облачное хранение включено. Изменения портфеля сохраняются в аккаунте и доступны на других устройствах.';
   }else{
     $('accountTitle').textContent='Аккаунт не подключён';
