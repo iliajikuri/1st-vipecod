@@ -197,6 +197,9 @@ function exchangeDate(unixSeconds,timeZone){
 }
 function completedSession(group,groupIndex,lastGroupIndex,history){
   if(groupIndex<lastGroupIndex)return true;
+  const today=exchangeDate(Date.now()/1000,history.timeZone);
+  if(group.day<today)return true;
+  if(group.day>today)return false;
   return !!history.regularEnd&&Date.now()/1000>history.regularEnd;
 }
 function priceChange(base,target){
