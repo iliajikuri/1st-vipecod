@@ -8,7 +8,14 @@
   <link rel="stylesheet" href="./css/styles.css?v=20261226-5">
 </head>
 <body>
-  <header class="site-header"><a class="brand" href="./index.html" aria-label="На главную"><span class="brand-mark">N</span><span>ЛИЧНЫЙ ТЕРМИНАЛ</span></a><a href="./index.html">Главная</a></header>
+  <style>
+.site-header{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1rem}
+.home-shortcut{display:grid;place-items:center;width:2.5rem;height:2.5rem;border-radius:.7rem;background:#25364c;color:#fff;text-decoration:none;font-weight:800;font-size:1.2rem}
+.section-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin:1rem 0 1.4rem}
+.section-nav a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:4.2rem;padding:.8rem;border:1px solid color-mix(in srgb,currentColor 22%,transparent);border-radius:.9rem;text-decoration:none;font-weight:700;background:color-mix(in srgb,currentColor 5%,transparent)}
+@media(max-width:480px){.section-nav{grid-template-columns:1fr}}
+</style>
+<header class="site-header"><a class="home-shortcut" href="./index.html" aria-label="Главная с новостями" title="Главная с новостями">N</a><nav class="section-nav" aria-label="Разделы"><a href="./crypto.html">Криптовалюты</a><a href="./company-news.html">Акции</a></nav></header>
   <h1>Криптовалюты</h1>
 
   <label for="sym">Криптовалюта (выбор откроет страницу выбранной валюты)</label>
