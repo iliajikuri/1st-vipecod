@@ -39,9 +39,10 @@ footer{font-size:.75rem;color:var(--muted);margin:2rem 0}
 <div class="field"><label for="buyPrice">Средняя цена покупки, €</label><input id="buyPrice" type="number" min="0" step="any" placeholder="180"></div>
 <div class="field"><label for="currentPrice">Текущая цена, €</label><input id="currentPrice" type="number" min="0" step="any" placeholder="190"></div>
 <div class="field"><label for="dividend">Годовой дивиденд на акцию, €</label><input id="dividend" type="number" min="0" step="any" placeholder="1.00"></div>
+<div class="field"><label for="sourceTax">Удержание страны источника, %</label><input id="sourceTax" type="number" min="0" max="100" step=".1" value="15"></div>
 </div>
 <div class="actions"><button class="btn primary" id="addPosition">Добавить в портфель</button></div>
-<p class="note">Цены и дивиденды пока вводятся вручную. Для акций в USD пересчитай цену и дивиденд в евро по актуальному курсу. Автоматические котировки и валютная конвертация будут отдельным этапом.</p>
+<p class="note">Цены и дивиденды пока вводятся вручную. Для акций в USD пересчитай цену и дивиденд в евро по актуальному курсу. Для каждой позиции отдельно укажи удержание страны источника: для американской акции обычно 15% при W-8BEN, для многих европейских акций можно поставить 0% в этой упрощённой модели. Автоматические котировки и валютная конвертация будут отдельным этапом.</p>
 </section>
 <section class="panel">
 <h2>Мои позиции</h2>
@@ -50,8 +51,8 @@ footer{font-size:.75rem;color:var(--muted);margin:2rem 0}
 <section class="panel">
 <h2>Налоги на дивиденды: ориентировочная оценка для Италии</h2>
 <div class="formgrid">
-<div class="field"><label for="usTax">Удержание страны источника, % (США обычно 15% при W-8BEN)</label><input id="usTax" type="number" min="0" max="100" step=".1" value="15"></div>
-<div class="field"><label for="italyTax">Итальянский налог, %</label><input id="italyTax" type="number" min="0" max="100" step=".1" value="26"></div>
+<div class="field"><label for="usTax">Итальянский налог, %</label><input id="italyTax" type="number" min="0" max="100" step=".1" value="26"></div>
+<div class="field"><label for="usTax">Ставка налога страны источника по умолчанию, %</label><input id="usTax" type="number" min="0" max="100" step=".1" value="15"></div>
 <div class="field"><label for="collection">Как поступают дивиденды</label><select id="collection"><option value="italian">Через итальянского посредника</option><option value="foreign">Напрямую через иностранного брокера</option></select></div>
 </div>
 <div class="resultgrid" style="margin-top:.8rem">
@@ -90,11 +91,8 @@ const num=id=>Math.max(0,Number($(id).value)||0);
 function save(){try{localStorage.setItem(STORE,JSON.stringify(positions))}catch(e){alert('Не удалось сохранить данные в этом браузере.')} }
 function load(){try{const v=JSON.parse(localStorage.getItem(STORE)||'[]');positions=Array.isArray(v)?v.filter(p=>p&&typeof p.ticker==='string'):[]}catch(e){positions=[]}}
 function totals(){return positions.reduce((a,p)=>{const q=+p.shares||0,b=+p.buyPrice||0,c=+p.currentPrice||0,d=+p.dividend||0;a.value+=q*c;a.cost+=q*b;a.div+=q*d;return a},{value:0,cost:0,div:0})}
-function taxCalc(gross){const source=num('usTax')/100,italy=num('italyTax')/100;let tax,net,base;
-if($('collection').value==='italian'){const afterSource=gross*(1-source);tax=gross-afterSource+afterSource*italy;net=gross-tax;base='Посредник удерживает налог страны источника, затем итальянские 26% ориентировочно считаются с суммы после иностранного удержания.'}
-else{tax=gross*source+gross*italy;net=gross-tax;base='Упрощённая оценка прямого получения: иностранное удержание плюс итальянский налог с валовой суммы. Отчётность и возможный возврат/зачёт не моделируются.'}
-return {tax,net,base}}
-function render(){const t=totals(),gain=t.value-t.cost,tax=taxCalc(t.div);
+function taxCalc(){const italy=num('italyTax')/100,defaultSource=num('usTax')/100;let gross=0,sourcePaid=0;positions.forEach(p=>{const d=(+p.shares||0)*(+p.dividend||0),rate=(p.sourceTax===undefined?defaultSource:Math.max(0,Math.min(100,+p.sourceTax||0))/100);gross+=d;sourcePaid+=d*rate});let italyPaid,base;if($('collection').value==='italian'){italyPaid=(gross-sourcePaid)*italy;base='Модель итальянского посредника: налог страны источника вычитается, затем итальянский налог считается с остатка (netto frontiera).'}else{italyPaid=gross*italy;base='Упрощённая модель прямого получения через иностранного брокера: итальянский налог рассчитан с валовой суммы; возможные возвраты или налоговые кредиты не учитываются.'}return {gross,tax:sourcePaid+italyPaid,net:gross-sourcePaid-italyPaid,base}}
+function render(){const t=totals(),gain=t.value-t.cost,tax=taxCalc();
 $('totalValue').textContent=money(t.value);$('totalCost').textContent=money(t.cost);$('totalGain').textContent=(gain>=0?'+':'')+money(gain);$('grossDividends').textContent=money(t.div);
 $('taxGross').textContent=money(t.div);$('taxAmount').textContent=money(tax.tax);$('taxNet').textContent=money(tax.net);$('taxExplanation').textContent=tax.base+' Ставки и режим зависят от страны эмитента, брокера, документов и налогового статуса.';
 $('positions').innerHTML=positions.length?'<div class="tablewrap"><table><thead><tr><th>Актив</th><th>Акции</th><th>Себестоимость</th><th>Цена сейчас</th><th>Стоимость</th><th>Результат</th><th></th></tr></thead><tbody>'+positions.map((p,i)=>{const value=p.shares*p.currentPrice,cost=p.shares*p.buyPrice,g=value-cost;return '<tr><td><strong>'+esc(p.ticker)+'</strong><br><span class="muted">'+esc(p.company||'')+'</span></td><td>'+p.shares+'</td><td>'+money(cost)+'</td><td>'+money(p.currentPrice)+'</td><td>'+money(value)+'</td><td>'+(g>=0?'+':'')+money(g)+'</td><td><button class="btn danger" data-remove="'+i+'" aria-label="Удалить '+esc(p.ticker)+'">×</button></td></tr>'}).join('')+'</tbody></table></div>':'<div class="empty">Пока нет добавленных активов.</div>';
@@ -104,7 +102,7 @@ const contrib=t.cost+monthly*months,growth=capital-contrib,withdraw=capital*num(
 $('projectedCapital').textContent=money(capital);$('projectedContrib').textContent=money(contrib);$('projectedGrowth').textContent=money(growth);$('projectedMonthly').textContent=money(withdraw);$('projectedDividends').textContent=money(tax.net/12);$('horizon').textContent=months+' мес. · до '+year;
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-$('addPosition').addEventListener('click',()=>{const ticker=$('ticker').value.trim().toUpperCase(),company=$('company').value.trim(),shares=num('shares'),buyPrice=num('buyPrice'),currentPrice=num('currentPrice'),dividend=num('dividend');if(!ticker||!shares||!buyPrice||!currentPrice){alert('Укажи тикер, количество акций, цену покупки и текущую цену.');return}positions.push({ticker,company,shares,buyPrice,currentPrice,dividend});save();render();['ticker','company','shares','buyPrice','currentPrice','dividend'].forEach(id=>$(id).value='')});
+$('addPosition').addEventListener('click',()=>{const ticker=$('ticker').value.trim().toUpperCase(),company=$('company').value.trim(),shares=num('shares'),buyPrice=num('buyPrice'),currentPrice=num('currentPrice'),dividend=num('dividend');if(!ticker||!shares||!buyPrice||!currentPrice){alert('Укажи тикер, количество акций, цену покупки и текущую цену.');return}positions.push({ticker,company,shares,buyPrice,currentPrice,dividend,sourceTax:num('sourceTax')});save();render();['ticker','company','shares','buyPrice','currentPrice','dividend'].forEach(id=>$(id).value='')});
 $('positions').addEventListener('click',e=>{const b=e.target.closest('[data-remove]');if(!b)return;positions.splice(Number(b.dataset.remove),1);save();render()});
 ['usTax','italyTax','collection','monthly','targetYear','annualReturn','withdrawal'].forEach(id=>$(id).addEventListener('input',render));
 $('exportData').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({version:1,positions},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='my-capital-portfolio.json';a.click();URL.revokeObjectURL(url)});
