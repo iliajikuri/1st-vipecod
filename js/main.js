@@ -275,14 +275,7 @@ async function loadCandles() {
   elements.similarity.textContent = "";
 
   try {
-    const [initialHistory, latestTrade] = await Promise.all([
-      getCandles(symbol, timeframe),
-      getLatestTrade(symbol).catch((error) => {
-        console.warn("Не удалось получить последнюю сделку через REST Binance:", error);
-        return null;
-      })
-    ]);
-    let history = initialHistory;
+    let history = await getCandles(symbol, timeframe);
 
     for (let page = 0; page < 4 && history.length > 0; page += 1) {
       const older = await getCandles(symbol, timeframe, history[0].time - 1);
@@ -290,6 +283,12 @@ async function loadCandles() {
       history = mergeHistoryPages(older, history);
     }
 
+    if (currentRequest !== requestId) return;
+
+    const latestTrade = await getLatestTrade(symbol).catch((error) => {
+      console.warn("Не удалось получить последнюю сделку через REST Binance:", error);
+      return null;
+    });
     if (currentRequest !== requestId) return;
 
     candles = history;
