@@ -8,7 +8,7 @@
   <style>
     :root{color-scheme:light dark;--muted:color-mix(in srgb,currentColor 62%,transparent);--line:color-mix(in srgb,currentColor 17%,transparent);--green:#159568;--red:#d34d5d}
     *{box-sizing:border-box}body{max-width:48rem;margin:auto;padding:1rem;font:16px/1.5 system-ui,sans-serif}
-    a{color:inherit}header{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+    a{color:inherit}header{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}.home-shortcut{display:grid;place-items:center;width:2.5rem;height:2.5rem;border-radius:.7rem;background:#25364c;color:#fff;text-decoration:none;font-weight:800;font-size:1.2rem}.section-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin:1rem 0 1.2rem}.section-nav a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:3.8rem;padding:.7rem;border:1px solid var(--line);border-radius:.9rem;text-decoration:none;font-weight:700;background:color-mix(in srgb,currentColor 4%,transparent)}@media(max-width:480px){.section-nav{grid-template-columns:1fr}}
     .brand{display:flex;align-items:center;gap:.55rem;font-weight:800;font-size:.75rem;letter-spacing:.06em;text-decoration:none}.brand-mark{width:2.1rem;height:2.1rem;display:grid;place-items:center;border-radius:.65rem;background:#25364c;color:white;font-size:1.05rem}.muted{color:var(--muted)}h1{font-size:1.8rem;margin:.5rem 0 0}
     .sub,.muted{color:var(--muted);font-size:.88rem}.toolbar{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin:1rem 0}
     select,button{font:inherit;padding:.6rem .75rem;border:1px solid var(--line);border-radius:.65rem;background:transparent;color:inherit}
@@ -27,9 +27,10 @@
 </head>
 <body>
   <header>
-    <a class="back" href="./index.html">← Вернуться к криптотерминалу</a>
+    <a class="home-shortcut" href="./index.html" aria-label="Главная с новостями" title="Главная с новостями">N</a>
     <span class="muted">Новости компаний</span>
   </header>
+  <nav class="section-nav" aria-label="Разделы"><a href="./crypto.html">Перейти к криптовалютам</a><a href="./company-news.html">Перейти к акциям</a></nav>
   <h1 id="company-title">Apple · AAPL</h1>
   <div class="sub">Короткий обзор новостей, которые могут иметь значение для компании и её акций.</div>
   <div class="toolbar">
@@ -44,7 +45,7 @@
   </section>
   <div id="status" role="status" aria-live="polite">Подключаюсь к источнику новостей…</div>
   <section id="news" class="news-list" aria-label="Последние новости Apple"></section>
-  <p class="footer">Данные: <a href="https://www.quotelinks.com/api/stock-news/" target="_blank" rel="noopener">Quotelinks Stock News API</a>. Заголовки и краткие описания принадлежат издателям. Оценка тональности автоматическая и может ошибаться. Это информационная сводка, не инвестиционная рекомендация.</p>
+  <p class="footer">Данные: <a href="https://www.quotelinks.com/api/stock-news/" target="_blank" rel="noopener">Quotelinks Stock News API</a>. Заголовки и краткие описания автоматически переводятся на русский. Оригиналы доступны по ссылкам. Оценка тональности автоматическая и может ошибаться. Это информационная сводка, не инвестиционная рекомендация.</p>
   <script type="module" src="./js/company-news.js?v=20261226-1"></script>
 </body>
 </html>
