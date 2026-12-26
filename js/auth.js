@@ -39,7 +39,7 @@ $("authForm").addEventListener("submit", async (event) => {
   $("status").textContent = mode === "login" ? "Выполняю вход…" : "Создаю аккаунт…";
   try {
     if (mode === "signup") {
-      const { data, error } = await supabase.auth.signUp({ email, password });
+      const { data, error } = await supabase.auth.signUp({\n        email,\n        password,\n        options: {\n          emailRedirectTo: "https://iliajikuri.github.io/1st-vipecod/auth.html"\n        }\n      });
       if (error) throw error;
       if (data.session) {
         $("status").textContent = "Аккаунт создан. Перехожу к портфелю…";
