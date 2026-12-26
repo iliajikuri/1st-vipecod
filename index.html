@@ -1,67 +1,41 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111827">
-  <title>Анализ свечей</title>
-  <link rel="stylesheet" href="./css/styles.css?v=20261226-4">
-</head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#111827">
+<title>Главная · Личный терминал</title>
+<style>
+:root{color-scheme:light dark;--muted:color-mix(in srgb,currentColor 62%,transparent);--line:color-mix(in srgb,currentColor 16%,transparent);--surface:color-mix(in srgb,currentColor 4%,transparent)}
+*{box-sizing:border-box}body{max-width:64rem;margin:auto;padding:1rem;font:16px/1.5 system-ui,sans-serif}a{color:inherit;text-decoration:none}
+.top{display:flex;align-items:center;justify-content:space-between;gap:1rem;border-bottom:1px solid var(--line);padding:.25rem 0 1rem}
+.brand{display:flex;align-items:center;gap:.65rem;font-weight:800;letter-spacing:.07em;font-size:.78rem}.mark{width:2.35rem;height:2.35rem;display:grid;place-items:center;border-radius:.7rem;background:#25364c;color:white;font-size:1.2rem}
+.date{font-size:.8rem;color:var(--muted)}h1{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.15;margin:1.2rem 0 .3rem}.intro{color:var(--muted);margin:0 0 1.2rem}
+.section-head{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin:1.5rem 0 .7rem}h2{font-size:1.15rem;margin:0}.section-head span{font-size:.78rem;color:var(--muted)}
+.news-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}.news-card{border:1px solid var(--line);border-radius:.9rem;padding:.9rem;min-width:0}
+.news-card h3{font-size:.98rem;line-height:1.35;margin:.35rem 0}.news-card p{font-size:.86rem;color:var(--muted);margin:.35rem 0}.meta{font-size:.73rem;color:var(--muted);display:flex;gap:.4rem;flex-wrap:wrap}
+.tag{font-size:.7rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}.empty{border:1px dashed var(--line);border-radius:.8rem;padding:1rem;color:var(--muted);font-size:.88rem;grid-column:1/-1}
+.market-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}.market-link{display:flex;align-items:center;gap:.8rem;border:1px solid var(--line);border-radius:1rem;padding:1rem;background:var(--surface);min-height:6rem}
+.market-icon{width:2.7rem;height:2.7rem;border-radius:.8rem;display:grid;place-items:center;background:color-mix(in srgb,currentColor 9%,transparent);font-size:1.25rem}
+.market-link strong{display:block}.market-link small{display:block;color:var(--muted);font-size:.78rem;margin-top:.15rem}.company-link{display:inline-flex;border:1px solid var(--line);padding:.6rem .8rem;border-radius:99px;margin:.25rem;font-size:.85rem}
+#status,.footer{font-size:.74rem;color:var(--muted);margin-top:.8rem}.footer{margin:2rem 0}
+@media(max-width:560px){.news-grid,.market-grid{grid-template-columns:1fr}.news-card h3{font-size:1rem}}
+</style></head>
 <body>
-  <h1>Анализ свечей</h1>\n  <p><a href="./company-news.html">Новости компаний · Apple (AAPL)</a></p>
-
-  <label for="sym">Криптовалюта (выбор откроет страницу выбранной валюты)</label>
-  <select id="sym">
-    <option value="BTCUSDT">Bitcoin (BTC)</option>
-    <option value="ETHUSDT">Ethereum (ETH)</option>
-    <option value="SOLUSDT">Solana (SOL)</option>
-    <option value="XRPUSDT">XRP</option>
-    <option value="BNBUSDT">BNB</option>
-    <option value="DOGEUSDT">Dogecoin (DOGE)</option>
-    <option value="ADAUSDT">Cardano (ADA)</option>
-    <option value="LINKUSDT">Chainlink (LINK)</option>
-    <option value="AVAXUSDT">Avalanche (AVAX)</option>
-    <option value="LTCUSDT">Litecoin (LTC)</option>
-  </select>
-
-  <label for="tf">Таймфрейм</label>
-  <select id="tf">
-    <option value="15s">15 секунд</option>
-    <option value="30s">30 секунд</option>
-    <option value="1m" selected>1 минута</option>
-    <option value="5m">5 минут</option>
-    <option value="15m">15 минут</option>
-    <option value="1h">1 час</option>
-  </select>
-
-  <section class="price-panel" aria-label="Рыночные цены">
-    <div class="price-main">
-      <span class="price-label">Последняя сделка Binance</span>
-      <div id="price" role="status" aria-live="polite">Загружаю…</div>
-      <span class="price-hint">Цена последней исполненной сделки</span>
-    </div>
-    <div class="price-chart">
-      <span class="price-label">Цена на графике</span>
-      <div id="chart-price" role="status" aria-live="polite">Ожидание данных…</div>
-      <span class="price-hint">Последняя цена текущей свечи</span>
-    </div>
-  </section>
-  <div id="connection" aria-live="polite">Подключение…</div>
-  <canvas id="cv" aria-label="График японских свечей"></canvas>
-
-  <h2>Сила последней закрытой свечи</h2>
-  <div id="str"></div>
-
-  <h2>Что было после похожих ситуаций</h2>
-  <div id="sim"></div>
-
-  <p>
-    <small>
-      Прошлое не предсказывает будущее. Комиссии не учтены. Это учебный инструмент,
-      а не совет покупать или продавать. Котировки: открытые данные Binance.
-    </small>
-  </p>
-
-  <script type="module" src="./js/main.js?v=20261226-4"></script>
-</body>
-</html>
+<header class="top"><a class="brand" href="./index.html" aria-label="Главная страница"><span class="mark">N</span><span>ЛИЧНЫЙ ТЕРМИНАЛ</span></a><span class="date" id="today"></span></header>
+<h1>Главное за сегодня</h1><p class="intro">Мировые события, бизнес и рынки. Коротко, без бесконечной ленты.</p>
+<div class="section-head"><h2>Мир и важные события</h2><span>Мировая повестка</span></div>
+<section id="world-news" class="news-grid"><div class="empty">Загружаю мировые новости…</div></section>
+<div class="section-head"><h2>Бизнес и технологии</h2><span>Компании и экономика</span></div>
+<section id="business-news" class="news-grid"><div class="empty">Загружаю деловые новости…</div></section>
+<div class="section-head"><h2>События на финансовых рынках</h2><span>Компании, торгуемые на бирже</span></div>
+<section id="market-news" class="news-grid"><div class="empty">Загружаю новости компаний…</div></section>
+<div class="section-head"><h2>Перейти к рынкам</h2><span>Рабочие разделы</span></div>
+<section class="market-grid">
+<a class="market-link" href="./crypto.html"><span class="market-icon">₿</span><span><strong>Криптовалюты</strong><small>Графики Binance, сделки и исторический анализ</small></span></a>
+<a class="market-link" href="./company-news.html"><span class="market-icon">▥</span><span><strong>Акции и компании</strong><small>Новости Apple и далее избранные компании</small></span></a>
+</section>
+<div class="section-head"><h2>Избранные компании</h2><span>Пока одна компания</span></div>
+<div><a class="company-link" href="./company-news.html">Apple · AAPL →</a></div>
+<div id="status" role="status" aria-live="polite">Обновляю новости…</div>
+<p class="footer">Мировые новости: BBC RSS через публичный CORS-прокси. Финансовые новости: Quotelinks. Заголовки и описания принадлежат издателям; открывай оригинальные публикации для контекста. Автоматическая подборка может пропустить важное событие или показать неполную картину.</p>
+<script type="module" src="./js/home.js?v=20261226-1"></script>
+</body></html>
